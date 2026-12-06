@@ -1,8 +1,9 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import driftSoundFile from './img/porsche/drift.mp3';
 import './PorscheConfigurator.css';
 
 // ============================================================================
-// 1. ИМПОРТЫ КАРТИНОК ИЗ ПАПКИ src/img/ (поменяй имена/расширения под свои)
+// 1. ИМПОРТЫ КАРТИНОК ИЗ ПАПКИ src/img/
 // ============================================================================
 // Главная карусель (5 моделей)
 import targaImg from './img/porsche/models/targa.png';
@@ -21,6 +22,13 @@ import view6Img from './img/porsche/views/view-6.png';
 import view7Img from './img/porsche/views/view-7.png';
 import view8Img from './img/porsche/views/view-8.png';
 
+import redView1 from './img/porsche/views/view-1-red.jpeg';
+import redView2 from './img/porsche/views/view-2-red.jpeg';
+import redView3 from './img/porsche/views/view-3-red.jpeg';
+import redView4 from './img/porsche/views/view-4-red.jpeg';
+import redView5 from './img/porsche/views/view-5-red.jpeg';
+import redView6 from './img/porsche/views/view-6-red.jpeg';
+
 // Миниатюры в выезжающих карточках опций
 import colorRedImg from './img/porsche/options/color-red.png';
 import colorSilverImg from './img/porsche/options/color-silver.png';
@@ -29,7 +37,7 @@ import wheelClassicImg from './img/porsche/options/wheel-classic.png';
 import wheelExclusiveImg from './img/porsche/options/wheel-exclusive.png';
 import wheelSpyderImg from './img/porsche/options/wheel-spyder.png';
 
-// Вид спереди для модального окна цены
+// Вид спереди и сверху для модального окна цены и дрифта
 import front911Img from './img/porsche/front-911.png';
 import top911Img from './img/porsche/top-911.png';
 
@@ -50,6 +58,14 @@ const IMAGES = {
         view6Img,
         view7Img,
         view8Img,
+    ],
+    redViews: [
+        redView1,
+        redView2,
+        redView3,
+        redView4,
+        redView5,
+        redView6,
     ],
     options: {
         colorRed: colorRedImg,
@@ -149,6 +165,13 @@ const PORSCHE_MODELS = [
     },
 ];
 
+// Доплата за Carmine Red относительно базового Ice Grey Metallic
+const COLOR_PRICES = {
+    silver: 0,
+    red: 2207,
+    grey: 0,
+};
+
 // ==========================================
 // КАТЕГОРИИ ВНИЗУ (открываются ТОЛЬКО colours и wheels)
 // ==========================================
@@ -163,7 +186,93 @@ const BOTTOM_CATEGORIES = [
     { id: 'accessories', label: 'Accessories', interactive: false },
 ];
 
-// Статичное содержимое карточек строго как на макете
+export const CATEGORY_ICONS = {
+    colours: (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9.5 4.5L16.5 11.5L11 17L4 10L9.5 4.5Z" />
+            <path d="M7.5 6.5L11.5 2.5" />
+            <path d="M18.5 14C18.5 14 20.5 16.2 20.5 17.5C20.5 18.6 19.6 19.5 18.5 19.5C17.4 19.5 16.5 18.6 16.5 17.5C16.5 16.2 18.5 14 18.5 14Z" />
+        </svg>
+    ),
+    wheels: (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="6" />
+            <circle cx="12" cy="12" r="2" />
+            <line x1="12" y1="6" x2="12" y2="10" />
+            <line x1="17.7" y1="10.2" x2="13.9" y2="11.4" />
+            <line x1="15.5" y1="16.8" x2="13.2" y2="13.6" />
+            <line x1="8.5" y1="16.8" x2="10.8" y2="13.6" />
+            <line x1="6.3" y1="10.2" x2="10.1" y2="11.4" />
+        </svg>
+    ),
+    materials: (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="12 4 20 8.5 12 13 4 8.5 12 4" />
+            <polyline points="4 12.5 12 17 20 12.5" />
+            <polyline points="4 16.5 12 21 20 16.5" />
+            <circle cx="12" cy="7" r="0.6" fill="currentColor" />
+            <circle cx="9.5" cy="8.5" r="0.6" fill="currentColor" />
+            <circle cx="14.5" cy="8.5" r="0.6" fill="currentColor" />
+            <circle cx="12" cy="10" r="0.6" fill="currentColor" />
+        </svg>
+    ),
+    seats: (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 5.5C9 4.4 10.3 3.5 12 3.5C13.7 3.5 15 4.4 15 5.5L15.8 14.5H8.2L9 5.5Z" />
+            <path d="M6.5 15.5C6.5 14.7 7.2 14.5 8.2 14.5H15.8C16.8 14.5 17.5 14.7 17.5 15.5V17.5C17.5 18.6 16.6 19.5 15.5 19.5H8.5C7.4 19.5 6.5 18.6 6.5 17.5V15.5Z" />
+            <line x1="10.5" y1="6.5" x2="13.5" y2="6.5" />
+            <line x1="10.2" y1="9" x2="13.8" y2="9" />
+            <line x1="10" y1="11.5" x2="14" y2="11.5" />
+        </svg>
+    ),
+    options: (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="8.5" />
+            <circle cx="12" cy="12" r="4.5" />
+            <circle cx="9" cy="9" r="1.3" fill="currentColor" />
+            <circle cx="15" cy="9" r="1.3" fill="currentColor" />
+            <circle cx="9" cy="15" r="1.3" fill="currentColor" />
+            <circle cx="15" cy="15" r="1.3" fill="currentColor" />
+        </svg>
+    ),
+    technology: (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="6" y="8.5" width="12" height="7.5" rx="1.2" />
+            <path d="M9 16V18.5H16.5V16" />
+            <path d="M4 10.5H6V14H4V10.5Z" />
+            <path d="M18 11H20.5V13.5H18" />
+            <circle cx="8.5" cy="6" r="1" />
+            <circle cx="12" cy="6" r="1" />
+            <circle cx="15.5" cy="6" r="1" />
+            <line x1="8.5" y1="7" x2="8.5" y2="8.5" />
+            <line x1="12" y1="7" x2="12" y2="8.5" />
+            <line x1="15.5" y1="7" x2="15.5" y2="8.5" />
+            <line x1="9" y1="11.5" x2="15" y2="11.5" />
+        </svg>
+    ),
+    packages: (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="8.5" />
+            <line x1="12" y1="8.5" x2="12" y2="15.5" />
+            <line x1="8.5" y1="12" x2="15.5" y2="12" />
+        </svg>
+    ),
+    accessories: (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="10.5" y="8" width="7.5" height="10" rx="1.2" />
+            <path d="M12.5 8V5.5C12.5 4.9 12.9 4.5 13.5 4.5H15C15.6 4.5 16 4.9 16 5.5V8" />
+            <line x1="13" y1="8" x2="13" y2="18" />
+            <line x1="15.5" y1="8" x2="15.5" y2="18" />
+            <rect x="6" y="11" width="4.5" height="7" rx="1" />
+            <path d="M7.3 11V9.5C7.3 9.1 7.6 8.8 8 8.8H8.5C8.9 8.8 9.2 9.1 9.2 9.5V11" />
+            <line x1="12" y1="19.5" x2="12" y2="19.51" />
+            <line x1="16.5" y1="19.5" x2="16.5" y2="19.51" />
+            <line x1="7.5" y1="19.5" x2="7.5" y2="19.51" />
+        </svg>
+    ),
+};
+
 const CONFIG_CARDS = [
     {
         id: 'colours',
@@ -236,9 +345,12 @@ const ALL_SEATS_LIST = ['2', '4 - 5'];
 const ALL_DRIVE_LIST = ['Rear wheel drive', 'All wheel drive'];
 const ALL_FUEL_LIST = ['Petrol', 'Hybrid', 'Electric'];
 
-// Заглушка-силуэт, если PNG ещё не подложен
 const PorscheFallbackImg = ({ src, alt, className, label }) => {
     const [failed, setFailed] = useState(false);
+
+    useEffect(() => {
+        setFailed(false);
+    }, [src]);
 
     if (!failed && src) {
         return (
@@ -288,9 +400,25 @@ export default function PorscheConfigurator() {
     // Состояния конфигуратора и ракурсов
     const [viewIndex, setViewIndex] = useState(0);
     const [slideDir, setSlideDir] = useState('next');
-    // Может быть только 'colours', 'wheels' или null
+    const [selectedColorId, setSelectedColorId] = useState('silver'); // 'silver' | 'red'
     const [activeDrawer, setActiveDrawer] = useState(null);
     const [priceModalOpen, setPriceModalOpen] = useState(false);
+    const [techDataOpen, setTechDataOpen] = useState(false);
+    const [techMetrics, setTechMetrics] = useState({
+        power: 0,
+        accel: '0.0',
+        speed: 0,
+        torque: 0,
+    });
+
+    // Дрифт и звук
+    const [isOrdering, setIsOrdering] = useState(false);
+    const driftingCarRef = useRef(null);
+    const smokeRefs = useRef([]);
+    const driftRafRef = useRef(null);
+    const [soundEnabled, setSoundEnabled] = useState(true);
+    const driftAudioRef = useRef(null);
+    const audioTimersRef = useRef({ delay: null, fadeStart: null, fadeStep: null });
 
     // Свайп между Colours и Wheels
     const [drawerDragOffset, setDrawerDragOffset] = useState(0);
@@ -299,7 +427,17 @@ export default function PorscheConfigurator() {
     const drawerDidDragRef = useRef(false);
 
     const selectedModel = PORSCHE_MODELS[modelIndex];
-    const totalPrice = selectedModel.basePrice + selectedModel.optionsSum;
+
+    // Активные 8 ракурсов (первые 6 меняются в зависимости от цвета, 7 и 8 — салон)
+    const activeViews = [
+        ...(selectedColorId === 'red' ? IMAGES.redViews : IMAGES.views.slice(0, 6)),
+        view7Img,
+        view8Img,
+    ];
+
+    const colorExtraPrice = COLOR_PRICES[selectedColorId] || 0;
+    const totalOptionsSum = selectedModel.optionsSum + colorExtraPrice;
+    const totalPrice = selectedModel.basePrice + totalOptionsSum;
     const activeCardIndex = activeDrawer === 'colours' ? 0 : activeDrawer === 'wheels' ? 1 : -1;
 
     const formatGBP = (num) =>
@@ -338,7 +476,6 @@ export default function PorscheConfigurator() {
             return;
         }
 
-        // Открываем конфигуратор ТОЛЬКО для 911 Carrera S
         if (PORSCHE_MODELS[idx].id !== 'carrera-s') return;
 
         setViewIndex(0);
@@ -350,17 +487,17 @@ export default function PorscheConfigurator() {
     // Стрелки 8 ракурсов
     const handleNextView = () => {
         setSlideDir('next');
-        setViewIndex((prev) => (prev + 1) % IMAGES.views.length);
+        setViewIndex((prev) => (prev + 1) % activeViews.length);
     };
 
     const handlePrevView = () => {
         setSlideDir('prev');
-        setViewIndex((prev) => (prev - 1 + IMAGES.views.length) % IMAGES.views.length);
+        setViewIndex((prev) => (prev - 1 + activeViews.length) % activeViews.length);
     };
 
-    // Открываем ТОЛЬКО colours и wheels
     const toggleCategoryDrawer = (cat) => {
         if (!cat.interactive) return;
+        setTechDataOpen(false);
         setActiveDrawer((prev) => (prev === cat.id ? null : cat.id));
     };
 
@@ -388,7 +525,183 @@ export default function PorscheConfigurator() {
         }
         setDrawerDragOffset(0);
     };
+
+    // Выбор цвета кузова в карточке Colours
+    const handleSelectColor = (colorId) => {
+        if (colorId === 'red' || colorId === 'silver') {
+            setSelectedColorId(colorId);
+        }
+    };
+
     const isInteriorView = screen === 'configurator' && viewIndex >= 6;
+
+    const playPorscheDriftSound = () => {
+        if (!soundEnabled || !driftAudioRef.current) return;
+
+        const SOUND_SYNC = {
+            startOffset: 6.0,
+            startDelayMs: 60,
+            playbackRate: 1.05,
+            fadeOutAtMs: 1050,
+            volume: 0.75,
+        };
+
+        clearTimeout(audioTimersRef.current.delay);
+        clearTimeout(audioTimersRef.current.fadeStart);
+        clearInterval(audioTimersRef.current.fadeStep);
+
+        const audio = driftAudioRef.current;
+        audio.pause();
+        audio.currentTime = SOUND_SYNC.startOffset;
+        audio.playbackRate = SOUND_SYNC.playbackRate;
+        audio.volume = SOUND_SYNC.volume;
+
+        audioTimersRef.current.delay = setTimeout(() => {
+            audio.play().catch(() => { });
+
+            audioTimersRef.current.fadeStart = setTimeout(() => {
+                audioTimersRef.current.fadeStep = setInterval(() => {
+                    if (audio.volume > 0.08) {
+                        audio.volume = Math.max(0, audio.volume - 0.08);
+                    } else {
+                        audio.pause();
+                        audio.currentTime = SOUND_SYNC.startOffset;
+                        audio.volume = SOUND_SYNC.volume;
+                        clearInterval(audioTimersRef.current.fadeStep);
+                    }
+                }, 35);
+            }, SOUND_SYNC.fadeOutAtMs);
+        }, SOUND_SYNC.startDelayMs);
+    };
+
+    const handleOrderDrift = () => {
+        if (isOrdering) return;
+        setIsOrdering(true);
+        playPorscheDriftSound();
+
+        const startTime = performance.now();
+        const duration = 1250;
+        let lastSpawnTime = 0;
+        let poolIdx = 0;
+
+        const easeDrift = (x) =>
+            x < 0.3 ? 1.8 * x * x : 1 - Math.pow(-2 * x + 2, 2.2) / 2;
+
+        const animate = (now) => {
+            const elapsed = now - startTime;
+            const rawT = Math.min(elapsed / duration, 1);
+            const t = easeDrift(rawT);
+            const u = 1 - t;
+
+            const p0 = { x: 0, y: 0 };
+            const p1 = { x: 85, y: 0 };
+            const p2 = { x: 165, y: -55 };
+            const p3 = { x: 195, y: -440 };
+
+            const x = u ** 3 * p0.x + 3 * u ** 2 * t * p1.x + 3 * u * t ** 2 * p2.x + t ** 3 * p3.x;
+            const y = u ** 3 * p0.y + 3 * u ** 2 * t * p1.y + 3 * u * t ** 2 * p2.y + t ** 3 * p3.y;
+
+            const dx = 3 * u ** 2 * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t ** 2 * (p3.x - p2.x);
+            const dy = 3 * u ** 2 * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t ** 2 * (p3.y - p2.y);
+            const tangentAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
+
+            const slipAngle = -30 * Math.sin(Math.PI * Math.min(rawT * 1.15, 1));
+            const totalAngle = tangentAngle + slipAngle;
+            const rad = (totalAngle * Math.PI) / 180;
+
+            const scale = 1 + 0.12 * Math.sin(Math.PI * rawT);
+            const opacity = rawT > 0.78 ? Math.max(0, 1 - (rawT - 0.78) / 0.22) : 1;
+
+            if (driftingCarRef.current) {
+                driftingCarRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${totalAngle.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+                driftingCarRef.current.style.opacity = opacity.toFixed(2);
+            }
+
+            if (rawT > 0.04 && rawT < 0.76 && now - lastSpawnTime > 48) {
+                lastSpawnTime = now;
+                const el = smokeRefs.current[poolIdx % 14];
+                poolIdx += 1;
+
+                if (el) {
+                    const rearOffset = -26;
+                    const rearX = Math.round(x + Math.cos(rad) * rearOffset);
+                    const rearY = Math.round(y + Math.sin(rad) * rearOffset);
+                    const driftX = Math.round(-Math.cos(rad) * 18 + (Math.random() * 10 - 5));
+                    const driftY = Math.round(-Math.sin(rad) * 18 + 10);
+                    const size = Math.round(24 + rawT * 26);
+
+                    el.style.setProperty('--x', `${rearX}px`);
+                    el.style.setProperty('--y', `${rearY}px`);
+                    el.style.setProperty('--drift-x', `${driftX}px`);
+                    el.style.setProperty('--drift-y', `${driftY}px`);
+                    el.style.setProperty('--size', `${size}px`);
+
+                    el.classList.remove('is-active');
+                    void el.offsetWidth;
+                    el.classList.add('is-active');
+                }
+            }
+
+            if (rawT < 1) {
+                driftRafRef.current = requestAnimationFrame(animate);
+            }
+        };
+
+        driftRafRef.current = requestAnimationFrame(animate);
+
+        setTimeout(() => {
+            if (driftRafRef.current) cancelAnimationFrame(driftRafRef.current);
+            if (driftingCarRef.current) {
+                driftingCarRef.current.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
+                driftingCarRef.current.style.opacity = '1';
+            }
+            setIsOrdering(false);
+        }, 1550);
+    };
+
+    useEffect(() => {
+        if (!techDataOpen) return;
+
+        let rafId;
+        const startTime = performance.now();
+        const duration = 680;
+
+        const animateCounters = (now) => {
+            const rawT = Math.min((now - startTime) / duration, 1);
+            const ease = 1 - Math.pow(1 - rawT, 4);
+
+            setTechMetrics({
+                power: Math.round(450 * ease),
+                accel: (3.5 * ease).toFixed(1),
+                speed: Math.round(191 * ease),
+                torque: Math.round(530 * ease),
+            });
+
+            if (rawT < 1) {
+                rafId = requestAnimationFrame(animateCounters);
+            }
+        };
+
+        rafId = requestAnimationFrame(animateCounters);
+        return () => cancelAnimationFrame(rafId);
+    }, [techDataOpen]);
+
+    useEffect(() => {
+        const audio = new Audio(driftSoundFile);
+        audio.preload = 'auto';
+        audio.volume = 0.7;
+
+        const primeOffset = () => {
+            audio.currentTime = 6.0;
+        };
+        audio.addEventListener('loadedmetadata', primeOffset, { once: true });
+
+        driftAudioRef.current = audio;
+
+        return () => {
+            audio.removeEventListener('loadedmetadata', primeOffset);
+        };
+    }, []);
 
     return (
         <div className={`porsche-app ${isInteriorView ? 'has-interior-bg' : ''}`}>
@@ -403,12 +716,35 @@ export default function PorscheConfigurator() {
                 <PorscheLogo />
 
                 <div className="topbar-right">
+                    <button
+                        type="button"
+                        className={`user-circle-btn sound-toggle-btn ${!soundEnabled ? 'is-muted' : ''}`}
+                        onClick={() => setSoundEnabled((prev) => !prev)}
+                        aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}
+                        title={soundEnabled ? 'Sound on' : 'Sound muted'}
+                    >
+                        {soundEnabled ? (
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                            </svg>
+                        ) : (
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                <line x1="23" y1="9" x2="17" y2="15" />
+                                <line x1="17" y1="9" x2="23" y2="15" />
+                            </svg>
+                        )}
+                    </button>
+
                     <button type="button" className="user-circle-btn" aria-label="Account">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                             <circle cx="12" cy="8" r="4" />
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                         </svg>
                     </button>
+
                     <button type="button" className="find-center-pill">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <polygon points="3 11 22 2 13 21 11 13 3 11" />
@@ -596,11 +932,11 @@ export default function PorscheConfigurator() {
 
                         <div className="stage-car-frame">
                             <div
-                                key={viewIndex}
+                                key={`${selectedColorId}-${viewIndex}`}
                                 className={`stage-car-anim ${slideDir === 'next' ? 'slide-from-right' : 'slide-from-left'}`}
                             >
                                 <PorscheFallbackImg
-                                    src={IMAGES.views[viewIndex]}
+                                    src={activeViews[viewIndex]}
                                     alt={`${selectedModel.name} view ${viewIndex + 1}`}
                                     className={`config-car-img ${viewIndex >= 6 ? 'is-interior' : 'is-exterior'}`}
                                     label={`${selectedModel.name} — Ракурс ${viewIndex + 1} / 8`}
@@ -656,34 +992,76 @@ export default function PorscheConfigurator() {
                                             >
                                                 <div className="option-card-header">
                                                     <span className="option-card-title">{card.title}</span>
-                                                    <span className="price-chip">{card.priceChip}</span>
+                                                    <span className="price-chip">
+                                                        {card.id === 'colours'
+                                                            ? selectedColorId === 'red'
+                                                                ? '+2,207'
+                                                                : '£0'
+                                                            : card.priceChip}
+                                                    </span>
                                                 </div>
 
                                                 <div className={`option-showcase showcase-${card.id}`}>
-                                                    {card.items.map((item) => (
-                                                        <div key={item.id} className={`showcase-item pos-${item.pos}`}>
-                                                            <div className="showcase-visual">
-                                                                {item.img && (
-                                                                    <img
-                                                                        src={item.img}
-                                                                        alt={item.label}
-                                                                        draggable="false"
-                                                                        onError={(e) => (e.target.style.display = 'none')}
-                                                                    />
-                                                                )}
-                                                                {item.type === 'wheel' && (
-                                                                    <span className="wheel-circle" />
-                                                                )}
-                                                                {item.swatch && (
-                                                                    <span
-                                                                        className={`leather-swatch ${item.stitched ? 'is-stitched' : ''}`}
-                                                                        style={{ background: item.swatch }}
-                                                                    />
-                                                                )}
+                                                    {card.items.map((item) => {
+                                                        const isColorCard = card.id === 'colours';
+                                                        const isClickableColor =
+                                                            isColorCard && (item.id === 'red' || item.id === 'silver');
+
+                                                        // Вычисляем динамическую позицию для круговой прокрутки цветов:
+                                                        // silver в центре -> [red (left), silver (center), grey (right)]
+                                                        // red в центре    -> [grey (left), red (center), silver (right)]
+                                                        let dynamicPosClass = `pos-${item.pos}`;
+                                                        if (isColorCard) {
+                                                            if (selectedColorId === 'silver') {
+                                                                if (item.id === 'red') dynamicPosClass = 'pos-left';
+                                                                if (item.id === 'silver') dynamicPosClass = 'pos-center';
+                                                                if (item.id === 'grey') dynamicPosClass = 'pos-right';
+                                                            } else if (selectedColorId === 'red') {
+                                                                if (item.id === 'grey') dynamicPosClass = 'pos-left';
+                                                                if (item.id === 'red') dynamicPosClass = 'pos-center';
+                                                                if (item.id === 'silver') dynamicPosClass = 'pos-right';
+                                                            }
+                                                        }
+
+                                                        return (
+                                                            <div
+                                                                key={item.id}
+                                                                role={isClickableColor ? 'button' : undefined}
+                                                                tabIndex={isClickableColor ? 0 : undefined}
+                                                                className={`showcase-item ${dynamicPosClass} ${isClickableColor ? 'is-carousel-color' : ''
+                                                                    }`}
+                                                                onPointerDown={(e) => {
+                                                                    if (isClickableColor) e.stopPropagation();
+                                                                }}
+                                                                onClick={(e) => {
+                                                                    if (!isClickableColor) return;
+                                                                    e.stopPropagation();
+                                                                    setSelectedColorId(item.id);
+                                                                    if (viewIndex >= 6) {
+                                                                        setViewIndex(0);
+                                                                    }
+                                                                }}
+                                                            >
+                                                                <div className="showcase-visual">
+                                                                    {item.img && (
+                                                                        <img
+                                                                            src={item.img}
+                                                                            alt={item.label}
+                                                                            draggable="false"
+                                                                            onError={(e) => (e.target.style.display = 'none')}
+                                                                        />
+                                                                    )}
+                                                                    {item.swatch && (
+                                                                        <span
+                                                                            className={`leather-swatch ${item.stitched ? 'is-stitched' : ''}`}
+                                                                            style={{ background: item.swatch }}
+                                                                        />
+                                                                    )}
+                                                                </div>
+                                                                <span className="showcase-label">{item.label}</span>
                                                             </div>
-                                                            <span className="showcase-label">{item.label}</span>
-                                                        </div>
-                                                    ))}
+                                                        );
+                                                    })}
                                                 </div>
 
                                                 <div className="card-check-badge">✓</div>
@@ -697,11 +1075,74 @@ export default function PorscheConfigurator() {
 
                     {/* Нижняя панель */}
                     <footer className="config-bottombar">
-                        <div className="tech-data-pill">
-                            <span>Technical Data</span>
-                            <svg width="18" height="10" viewBox="0 0 36 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                                <path d="M2 12h32M6 12l4-6h14l6 6" />
-                            </svg>
+                        <div className="tech-data-anchor">
+                            {techDataOpen && (
+                                <div className="tech-data-popover" onClick={(e) => e.stopPropagation()}>
+                                    <div className="tech-popover-header">
+                                        <div>
+                                            <span className="tech-popover-eyebrow">Technical Data</span>
+                                            <h4 className="tech-popover-title">911 Carrera S · 3.0L Twin-Turbo Flat-6</h4>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className="tech-popover-close"
+                                            onClick={() => setTechDataOpen(false)}
+                                            aria-label="Close Technical Data"
+                                        >
+                                            ✕
+                                        </button>
+                                    </div>
+
+                                    <div className="tech-metrics-grid">
+                                        <div className="tech-metric-item">
+                                            <span className="tech-metric-val">
+                                                {techMetrics.power} <small>hp</small>
+                                            </span>
+                                            <span className="tech-metric-label">Power (331 kW)</span>
+                                        </div>
+
+                                        <div className="tech-metric-item">
+                                            <span className="tech-metric-val">
+                                                {techMetrics.accel} <small>s</small>
+                                            </span>
+                                            <span className="tech-metric-label">0 – 62 mph</span>
+                                        </div>
+
+                                        <div className="tech-metric-item">
+                                            <span className="tech-metric-val">
+                                                {techMetrics.speed} <small>mph</small>
+                                            </span>
+                                            <span className="tech-metric-label">Top speed</span>
+                                        </div>
+
+                                        <div className="tech-metric-item">
+                                            <span className="tech-metric-val">
+                                                {techMetrics.torque} <small>Nm</small>
+                                            </span>
+                                            <span className="tech-metric-label">Max. torque</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="tech-popover-footer">
+                                        <span>8-speed Porsche Doppelkupplung (PDK)</span>
+                                        <span>Rear-wheel drive</span>
+                                    </div>
+                                </div>
+                            )}
+
+                            <button
+                                type="button"
+                                className={`tech-data-pill ${techDataOpen ? 'is-open' : ''}`}
+                                onClick={() => {
+                                    setActiveDrawer(null);
+                                    setTechDataOpen((prev) => !prev);
+                                }}
+                            >
+                                <span>Technical Data</span>
+                                <svg width="18" height="10" viewBox="0 0 36 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                    <path d="M2 12h32M6 12l4-6h14l6 6" />
+                                </svg>
+                            </button>
                         </div>
 
                         <nav className="category-icons-row">
@@ -717,7 +1158,7 @@ export default function PorscheConfigurator() {
                                         onClick={() => toggleCategoryDrawer(cat)}
                                     >
                                         <span className="cat-circle">
-                                            <CategorySvg id={cat.id} />
+                                            {CATEGORY_ICONS[cat.id]}
                                         </span>
                                         <span className="cat-label">{cat.label}</span>
                                     </button>
@@ -728,7 +1169,10 @@ export default function PorscheConfigurator() {
                         <button
                             type="button"
                             className="total-price-box"
-                            onClick={() => setPriceModalOpen(true)}
+                            onClick={() => {
+                                setTechDataOpen(false);
+                                setPriceModalOpen(true);
+                            }}
                         >
                             <span className="total-price-caption">Total Price</span>
                             <span className="total-price-amount">{formatGBP(totalPrice)}</span>
@@ -751,7 +1195,7 @@ export default function PorscheConfigurator() {
                                 <div className="modal-hero-911">
                                     <div className="modal-bg-911">911</div>
                                     <PorscheFallbackImg
-                                        src={IMAGES.front911}
+                                        src={selectedColorId === 'red' ? redView2 : IMAGES.front911}
                                         alt="911 Front"
                                         className="modal-front-car"
                                         label="Front 911 PNG"
@@ -766,7 +1210,7 @@ export default function PorscheConfigurator() {
                                     </div>
                                     <div className="price-row muted border-bottom">
                                         <span>Sum of selected options</span>
-                                        <span>{formatGBP(selectedModel.optionsSum)}</span>
+                                        <span>{formatGBP(totalOptionsSum)}</span>
                                     </div>
                                     <div className="price-row total">
                                         <span>Total Price</span>
@@ -789,15 +1233,32 @@ export default function PorscheConfigurator() {
                                         <span>Save configuration</span>
                                     </span>
 
-                                    <div className="modal-order-pill">
-                                        <span>Order Now</span>
-                                        <img
-                                            src={IMAGES.top911}
-                                            alt="Porsche 911 top view"
-                                            className="order-btn-car-img"
-                                            draggable="false"
-                                        />
-                                    </div>
+                                    <button
+                                        type="button"
+                                        className={`modal-order-pill ${isOrdering ? 'is-ordering' : ''}`}
+                                        onClick={handleOrderDrift}
+                                    >
+                                        <span className="order-btn-label">
+                                            {isOrdering ? 'Ordered ✓' : 'Order Now'}
+                                        </span>
+
+                                        <span className="order-car-anchor">
+                                            {Array.from({ length: 14 }).map((_, i) => (
+                                                <span
+                                                    key={i}
+                                                    ref={(el) => (smokeRefs.current[i] = el)}
+                                                    className="tire-smoke-puff"
+                                                />
+                                            ))}
+                                            <img
+                                                ref={driftingCarRef}
+                                                src={IMAGES.top911}
+                                                alt="Porsche 911 top view"
+                                                className="order-btn-car-img drifting-porsche-car"
+                                                draggable="false"
+                                            />
+                                        </span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -854,66 +1315,4 @@ function PorscheLogo() {
             />
         </svg>
     );
-}
-
-function CategorySvg({ id }) {
-    switch (id) {
-        case 'colours':
-            return (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                </svg>
-            );
-        case 'wheels':
-            return (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                    <circle cx="12" cy="12" r="9" />
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
-                </svg>
-            );
-        case 'materials':
-            return (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                    <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                    <polyline points="2 17 12 22 22 17" />
-                    <polyline points="2 12 12 17 22 12" />
-                </svg>
-            );
-        case 'seats':
-            return (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                    <path d="M7 18v-6a3 3 0 0 1 3-3h1l2-5h3l-1 6h2a2 2 0 0 1 2 2v6H7z" />
-                </svg>
-            );
-        case 'options':
-            return (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                    <circle cx="12" cy="12" r="9" />
-                    <circle cx="12" cy="12" r="2" />
-                    <path d="M12 3v7M5 16l5-3M19 16l-5-3" />
-                </svg>
-            );
-        case 'technology':
-            return (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                    <rect x="4" y="6" width="16" height="12" rx="2" />
-                    <path d="M9 6V3M15 6V3M9 21v-3M15 21v-3" />
-                </svg>
-            );
-        case 'packages':
-            return (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 8v8M8 12h8" />
-                </svg>
-            );
-        default:
-            return (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                    <path d="M6 7h12l1 13H5L6 7z" />
-                    <path d="M9 7V5a3 3 0 0 1 6 0v2" />
-                </svg>
-            );
-    }
 }
