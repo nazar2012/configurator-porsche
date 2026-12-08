@@ -29,10 +29,17 @@ import redView4 from './img/porsche/views/view-4-red.jpeg';
 import redView5 from './img/porsche/views/view-5-red.jpeg';
 import redView6 from './img/porsche/views/view-6-red.jpeg';
 
+import greyView1 from './img/porsche/views/view-1-grey.jpeg';
+import greyView2 from './img/porsche/views/view-2-grey.jpeg';
+import greyView3 from './img/porsche/views/view-3-grey.jpeg';
+import greyView4 from './img/porsche/views/view-4-grey.jpeg';
+import greyView5 from './img/porsche/views/view-5-grey.jpeg';
+import greyView6 from './img/porsche/views/view-6-grey.jpeg';
+
 // Миниатюры в выезжающих карточках опций
-import colorRedImg from './img/porsche/options/color-red.png';
+import colorRedImg from './img/porsche/options/color-red.jpeg';
 import colorSilverImg from './img/porsche/options/color-silver.png';
-import colorGreyImg from './img/porsche/options/color-grey.png';
+import colorGreyImg from './img/porsche/options/color-grey.jpeg';
 import wheelClassicImg from './img/porsche/options/wheel-classic.png';
 import wheelExclusiveImg from './img/porsche/options/wheel-exclusive.png';
 import wheelSpyderImg from './img/porsche/options/wheel-spyder.png';
@@ -40,6 +47,8 @@ import wheelSpyderImg from './img/porsche/options/wheel-spyder.png';
 // Вид спереди и сверху для модального окна цены и дрифта
 import front911Img from './img/porsche/front-911.png';
 import top911Img from './img/porsche/top-911.png';
+import top911RedImg from './img/porsche/top-911-red.png';
+import top911GreyImg from './img/porsche/top-911-grey.png';
 
 const IMAGES = {
     models: {
@@ -67,6 +76,14 @@ const IMAGES = {
         redView5,
         redView6,
     ],
+    greyViews: [
+        greyView1,
+        greyView2,
+        greyView3,
+        greyView4,
+        greyView5,
+        greyView6,
+    ],
     options: {
         colorRed: colorRedImg,
         colorSilver: colorSilverImg,
@@ -77,6 +94,11 @@ const IMAGES = {
     },
     front911: front911Img,
     top911: top911Img,
+    top911ByColor: {
+        silver: top911Img,
+        red: top911RedImg,
+        grey: top911GreyImg,
+    },
 };
 
 // ==========================================
@@ -428,9 +450,14 @@ export default function PorscheConfigurator() {
 
     const selectedModel = PORSCHE_MODELS[modelIndex];
 
-    // Активные 8 ракурсов (первые 6 меняются в зависимости от цвета, 7 и 8 — салон)
+    const exteriorViewsByColor = {
+        silver: IMAGES.views.slice(0, 6),
+        red: IMAGES.redViews,
+        grey: IMAGES.greyViews,
+    };
+
     const activeViews = [
-        ...(selectedColorId === 'red' ? IMAGES.redViews : IMAGES.views.slice(0, 6)),
+        ...(exteriorViewsByColor[selectedColorId] || IMAGES.views.slice(0, 6)),
         view7Img,
         view8Img,
     ];
@@ -580,55 +607,90 @@ export default function PorscheConfigurator() {
         playPorscheDriftSound();
 
         const startTime = performance.now();
-        const duration = 1250;
+        const duration = 1750;
         let lastSpawnTime = 0;
         let poolIdx = 0;
 
-        const easeDrift = (x) =>
-            x < 0.3 ? 1.8 * x * x : 1 - Math.pow(-2 * x + 2, 2.2) / 2;
+        // Мягкая кривая без резкого рывка в начале и конце
+        const smoothStep = (x) => x * x * (3 - 2 * x);
+        const smootherStep = (x) => x * x * x * (x * (x * 6 - 15) + 10);
+
+        const getPoint = (p) => {
+            // p от 0 до 1:
+            // 0.00..0.28 — плавный выезд вправо-вверх от кнопки за пределы модалки
+            // 0.28..0.76 — плавный большой круг вправо от модалки
+            // 0.76..1.00 — плавный уход вправо за экран
+            const entryX = 240;
+            const entryY = -26;
+            const rx = 86;
+            const ry = 74;
+
+            if (p <= 0.28) {
+                const k = smootherStep(p / 0.28);
+                return {
+                    x: k * entryX,
+                    y: k * entryY,
+                };
+            }
+
+            if (p <= 0.76) {
+                const k = smootherStep((p - 0.28) / (0.76 - 0.28));
+                const phi = k * Math.PI * 2;
+                const cx = entryX;
+                const cy = entryY - ry;
+                return {
+                    x: cx + Math.sin(phi) * rx,
+                    y: cy + Math.cos(phi) * ry,
+                };
+            }
+
+            const k = smoothStep((p - 0.76) / (1 - 0.76));
+            return {
+                x: entryX + k * 560,
+                y: entryY - k * 42,
+            };
+        };
 
         const animate = (now) => {
             const elapsed = now - startTime;
             const rawT = Math.min(elapsed / duration, 1);
-            const t = easeDrift(rawT);
-            const u = 1 - t;
+            const t = smootherStep(rawT);
 
-            const p0 = { x: 0, y: 0 };
-            const p1 = { x: 85, y: 0 };
-            const p2 = { x: 165, y: -55 };
-            const p3 = { x: 195, y: -440 };
+            const curr = getPoint(t);
+            // Берём соседнюю точку чуть впереди по кривой, чтобы угол поворота всегда был плавным
+            const eps = 0.006;
+            const next = getPoint(Math.min(1, t + eps));
+            const prev = getPoint(Math.max(0, t - eps));
 
-            const x = u ** 3 * p0.x + 3 * u ** 2 * t * p1.x + 3 * u * t ** 2 * p2.x + t ** 3 * p3.x;
-            const y = u ** 3 * p0.y + 3 * u ** 2 * t * p1.y + 3 * u * t ** 2 * p2.y + t ** 3 * p3.y;
+            const vx = next.x - prev.x;
+            const vy = next.y - prev.y;
+            // Лёгкий угол заноса (-12°) поверх направления движения
+            const slipOffset = -12 * Math.sin(Math.PI * rawT);
+            const angle = (Math.atan2(vy, vx) * 180) / Math.PI + slipOffset;
 
-            const dx = 3 * u ** 2 * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t ** 2 * (p3.x - p2.x);
-            const dy = 3 * u ** 2 * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t ** 2 * (p3.y - p2.y);
-            const tangentAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
-
-            const slipAngle = -30 * Math.sin(Math.PI * Math.min(rawT * 1.15, 1));
-            const totalAngle = tangentAngle + slipAngle;
-            const rad = (totalAngle * Math.PI) / 180;
-
-            const scale = 1 + 0.12 * Math.sin(Math.PI * rawT);
-            const opacity = rawT > 0.78 ? Math.max(0, 1 - (rawT - 0.78) / 0.22) : 1;
+            const x = curr.x;
+            const y = curr.y;
+            const rad = (angle * Math.PI) / 180;
+            const scale = 1.45 + 0.06 * Math.sin(Math.PI * rawT);
+            const opacity = rawT > 0.88 ? Math.max(0, 1 - (rawT - 0.88) / 0.12) : 1;
 
             if (driftingCarRef.current) {
-                driftingCarRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${totalAngle.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+                driftingCarRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${angle.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
                 driftingCarRef.current.style.opacity = opacity.toFixed(2);
             }
 
-            if (rawT > 0.04 && rawT < 0.76 && now - lastSpawnTime > 48) {
+            if (rawT > 0.05 && rawT < 0.85 && now - lastSpawnTime > 48) {
                 lastSpawnTime = now;
                 const el = smokeRefs.current[poolIdx % 14];
                 poolIdx += 1;
 
                 if (el) {
-                    const rearOffset = -26;
+                    const rearOffset = -22;
                     const rearX = Math.round(x + Math.cos(rad) * rearOffset);
                     const rearY = Math.round(y + Math.sin(rad) * rearOffset);
-                    const driftX = Math.round(-Math.cos(rad) * 18 + (Math.random() * 10 - 5));
-                    const driftY = Math.round(-Math.sin(rad) * 18 + 10);
-                    const size = Math.round(24 + rawT * 26);
+                    const driftX = Math.round(-Math.cos(rad) * 16 + (Math.random() * 10 - 5));
+                    const driftY = Math.round(-Math.sin(rad) * 16 + 10);
+                    const size = Math.round(22 + rawT * 24);
 
                     el.style.setProperty('--x', `${rearX}px`);
                     el.style.setProperty('--y', `${rearY}px`);
@@ -652,11 +714,11 @@ export default function PorscheConfigurator() {
         setTimeout(() => {
             if (driftRafRef.current) cancelAnimationFrame(driftRafRef.current);
             if (driftingCarRef.current) {
-                driftingCarRef.current.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
-                driftingCarRef.current.style.opacity = '1';
+                driftingCarRef.current.style.transform = '';
+                driftingCarRef.current.style.opacity = '';
             }
             setIsOrdering(false);
-        }, 1550);
+        }, 1950);
     };
 
     useEffect(() => {
@@ -918,7 +980,7 @@ export default function PorscheConfigurator() {
                         </div>
                     </div>
 
-                    <div className="config-stage">
+                    <div className={`config-stage ${activeDrawer ? 'has-drawer-open' : ''}`}>
                         <button
                             type="button"
                             className="stage-arrow-btn left"
@@ -990,12 +1052,13 @@ export default function PorscheConfigurator() {
                                                     }
                                                 }}
                                             >
+
                                                 <div className="option-card-header">
                                                     <span className="option-card-title">{card.title}</span>
                                                     <span className="price-chip">
                                                         {card.id === 'colours'
-                                                            ? selectedColorId === 'red'
-                                                                ? '+2,207'
+                                                            ? COLOR_PRICES[selectedColorId] > 0
+                                                                ? `+${COLOR_PRICES[selectedColorId].toLocaleString('en-GB')}`
                                                                 : '£0'
                                                             : card.priceChip}
                                                     </span>
@@ -1004,23 +1067,19 @@ export default function PorscheConfigurator() {
                                                 <div className={`option-showcase showcase-${card.id}`}>
                                                     {card.items.map((item) => {
                                                         const isColorCard = card.id === 'colours';
-                                                        const isClickableColor =
-                                                            isColorCard && (item.id === 'red' || item.id === 'silver');
+                                                        const isClickableColor = isColorCard;
 
-                                                        // Вычисляем динамическую позицию для круговой прокрутки цветов:
-                                                        // silver в центре -> [red (left), silver (center), grey (right)]
-                                                        // red в центре    -> [grey (left), red (center), silver (right)]
+                                                        // Круговая карусель для 3 цветов: выбранный всегда в центре
                                                         let dynamicPosClass = `pos-${item.pos}`;
                                                         if (isColorCard) {
-                                                            if (selectedColorId === 'silver') {
-                                                                if (item.id === 'red') dynamicPosClass = 'pos-left';
-                                                                if (item.id === 'silver') dynamicPosClass = 'pos-center';
-                                                                if (item.id === 'grey') dynamicPosClass = 'pos-right';
-                                                            } else if (selectedColorId === 'red') {
-                                                                if (item.id === 'grey') dynamicPosClass = 'pos-left';
-                                                                if (item.id === 'red') dynamicPosClass = 'pos-center';
-                                                                if (item.id === 'silver') dynamicPosClass = 'pos-right';
-                                                            }
+                                                            const order = ['red', 'silver', 'grey'];
+                                                            const centerIdx = order.indexOf(selectedColorId);
+                                                            const itemIdx = order.indexOf(item.id);
+                                                            const diff = (itemIdx - centerIdx + 3) % 3;
+
+                                                            if (diff === 0) dynamicPosClass = 'pos-center';
+                                                            else if (diff === 1) dynamicPosClass = 'pos-right';
+                                                            else dynamicPosClass = 'pos-left';
                                                         }
 
                                                         return (
@@ -1195,7 +1254,13 @@ export default function PorscheConfigurator() {
                                 <div className="modal-hero-911">
                                     <div className="modal-bg-911">911</div>
                                     <PorscheFallbackImg
-                                        src={selectedColorId === 'red' ? redView2 : IMAGES.front911}
+                                        src={
+                                            selectedColorId === 'red'
+                                                ? redView2
+                                                : selectedColorId === 'grey'
+                                                    ? greyView2
+                                                    : IMAGES.front911
+                                        }
                                         alt="911 Front"
                                         className="modal-front-car"
                                         label="Front 911 PNG"
@@ -1252,7 +1317,7 @@ export default function PorscheConfigurator() {
                                             ))}
                                             <img
                                                 ref={driftingCarRef}
-                                                src={IMAGES.top911}
+                                                src={IMAGES.top911ByColor[selectedColorId] || IMAGES.top911}
                                                 alt="Porsche 911 top view"
                                                 className="order-btn-car-img drifting-porsche-car"
                                                 draggable="false"

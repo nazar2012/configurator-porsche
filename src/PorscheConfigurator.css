@@ -498,7 +498,7 @@ body,
     --opt-card-w: min(460px, 84vw);
     --opt-card-gap: 24px;
     width: 100vw;
-    padding: 20px 0 28px;
+    padding: 20px 0 22px;
     overflow-x: hidden;
     overflow-y: visible;
     cursor: grab;
@@ -615,6 +615,7 @@ body,
     height: 146px;
     width: 100%;
     overflow: hidden;
+    background: #ffffff;
 }
 
 .showcase-colours .showcase-item {
@@ -626,10 +627,8 @@ body,
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    transition:
-        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.38s ease;
-    will-change: transform, opacity;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
 }
 
 .showcase-colours .showcase-item .showcase-visual {
@@ -639,11 +638,20 @@ body,
     transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.showcase-colours .showcase-item .showcase-visual img {
+    mix-blend-mode: multiply;
+    filter: contrast(1.06) brightness(1.03);
+    transition: opacity 0.38s ease;
+}
+
 .showcase-colours .showcase-item .showcase-label {
     font-size: 11px;
     line-height: 1.25;
     white-space: nowrap;
-    transition: color 0.3s ease, font-weight 0.3s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+        color 0.3s ease,
+        font-weight 0.3s ease,
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .option-card.is-focused .showcase-colours .showcase-item.is-carousel-color {
@@ -651,9 +659,9 @@ body,
     cursor: pointer;
 }
 
+/* ЛЕВЫЙ СЛОТ */
 .showcase-colours .showcase-item.pos-left {
-    transform: translateX(-50%) translateX(-204px);
-    opacity: 0.72;
+    transform: translateX(-50%) translateX(-164px);
     z-index: 2;
 }
 
@@ -661,24 +669,36 @@ body,
     transform: translateY(-8px) scale(0.64);
 }
 
+.showcase-colours .showcase-item.pos-left .showcase-visual img {
+    opacity: 0.45;
+}
+
 .showcase-colours .showcase-item.pos-left .showcase-label {
-    color: #8c919a;
+    color: #9ca3af;
     font-weight: 400;
-    transform: translateX(8px);
+    transform: translateX(-1px);
 }
 
-.option-card.is-focused .showcase-colours .showcase-item.pos-left.is-carousel-color:hover {
-    opacity: 0.94;
+.option-card.is-focused .showcase-colours .showcase-item.pos-left.is-carousel-color:hover .showcase-visual img {
+    opacity: 0.8;
 }
 
+.option-card.is-focused .showcase-colours .showcase-item.pos-left.is-carousel-color:hover .showcase-label {
+    color: #4b5563;
+}
+
+/* ЦЕНТРАЛЬНЫЙ СЛОТ */
 .showcase-colours .showcase-item.pos-center {
     transform: translateX(-50%) translateX(0px);
-    opacity: 1;
     z-index: 5;
 }
 
 .showcase-colours .showcase-item.pos-center .showcase-visual {
     transform: translateY(0px) scale(1);
+}
+
+.showcase-colours .showcase-item.pos-center .showcase-visual img {
+    opacity: 1;
 }
 
 .showcase-colours .showcase-item.pos-center .showcase-label {
@@ -687,9 +707,9 @@ body,
     transform: translateX(0px);
 }
 
+/* ПРАВЫЙ СЛОТ */
 .showcase-colours .showcase-item.pos-right {
-    transform: translateX(-50%) translateX(204px);
-    opacity: 0.72;
+    transform: translateX(-50%) translateX(164px);
     z-index: 2;
 }
 
@@ -697,14 +717,22 @@ body,
     transform: translateY(-8px) scale(0.64);
 }
 
-.showcase-colours .showcase-item.pos-right .showcase-label {
-    color: #8c919a;
-    font-weight: 400;
-    transform: translateX(-8px);
+.showcase-colours .showcase-item.pos-right .showcase-visual img {
+    opacity: 0.45;
 }
 
-.option-card.is-focused .showcase-colours .showcase-item.pos-right.is-carousel-color:hover {
-    opacity: 0.94;
+.showcase-colours .showcase-item.pos-right .showcase-label {
+    color: #9ca3af;
+    font-weight: 400;
+    transform: translateX(-1px);
+}
+
+.option-card.is-focused .showcase-colours .showcase-item.pos-right.is-carousel-color:hover .showcase-visual img {
+    opacity: 0.8;
+}
+
+.option-card.is-focused .showcase-colours .showcase-item.pos-right.is-carousel-color:hover .showcase-label {
+    color: #4b5563;
 }
 
 /* ================= WHEELS & INTERIOR MATERIALS ================= */
@@ -930,58 +958,55 @@ body,
     border-color: #111111;
 }
 
-.bottom-categories-dock {
+.category-icons-row {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 28px;
+    gap: 20px;
+    padding-bottom: 12px;
 }
 
-.category-dock-item {
+.cat-icon-item {
+    background: none;
+    border: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    background: transparent;
-    border: none;
-    padding: 0;
+    gap: 5px;
     cursor: pointer;
     color: #111111;
+    padding: 0;
 }
 
-.category-dock-item.is-static {
+.cat-icon-item.is-disabled {
     cursor: default;
+    pointer-events: none;
 }
 
-.category-circle {
-    width: 52px;
-    height: 52px;
+.cat-circle {
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #000000;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.category-dock-item:not(.is-static):hover .category-circle {
+.cat-icon-item:not(.is-disabled):hover .cat-circle {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
-.category-dock-item.is-active .category-circle {
-    background: #000000;
+.cat-icon-item.active .cat-circle {
+    background: #111111;
     color: #ffffff;
 }
 
-.category-label {
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    color: #111111;
-    line-height: 1.2;
+.cat-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: #374151;
 }
 
 /* Чёрная плашка Total Price */
@@ -1141,6 +1166,7 @@ body,
     align-items: center;
     justify-content: center;
     padding: 20px;
+    overflow: hidden;
 }
 
 .price-modal-card {
@@ -1156,18 +1182,27 @@ body,
 
 .modal-close-x {
     position: absolute;
-    top: 22px;
-    left: 24px;
-    background: none;
+    top: 20px;
+    left: 20px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: transparent;
     border: none;
-    font-size: 18px;
     color: #6b7280;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    padding: 0;
     cursor: pointer;
-    padding: 4px;
+    z-index: 5;
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .modal-close-x:hover {
     color: #111111;
+    background: rgba(0, 0, 0, 0.05);
 }
 
 .modal-hero-911 {
@@ -1266,23 +1301,6 @@ body,
 
 .modal-order-pill:active {
     transform: scale(0.985);
-}
-
-.order-btn-car-img {
-    width: 56px;
-    height: 26px;
-    object-fit: contain;
-    display: block;
-    transform: scale(1.18);
-    transform-origin: center;
-    pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.order-btn-car-img.is-hidden-slot {
-    opacity: 0;
-    transform: translateX(-12px);
-    transition: none;
 }
 
 /* ================= ДРИФТ-АНИМАЦИЯ И ДЫМ ================= */
@@ -1388,165 +1406,76 @@ body,
     }
 }
 
-.cards-drawer-viewport {
-    --opt-card-w: min(460px, 84vw);
-    --opt-card-gap: 24px;
-    width: 100vw;
-    padding: 20px 0 22px;
-    overflow-x: hidden;
-    overflow-y: visible;
-    cursor: grab;
-    animation: drawerSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+.config-car-img.is-exterior {
+    width: auto;
+    height: auto;
+    max-width: min(1280px, 88vw);
+    max-height: calc(100dvh - 170px);
+    margin-top: 52px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    transform: translateY(0px) scale(1);
+    transform-origin: center center;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-mask-image:
+        linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%);
+    mask-composite: intersect;
 }
 
-.category-icons-row {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding-bottom: 12px;
+/* Когда открыты карточки снизу — приподнимаем и слегка уменьшаем машину */
+.config-stage.has-drawer-open .config-car-img.is-exterior {
+    transform: translateY(-76px) scale(0.84);
 }
 
-.cat-icon-item {
-    background: none;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-    color: #111111;
-    padding: 0;
-}
-
-.cat-icon-item.is-disabled {
-    cursor: default;
-    pointer-events: none;
-}
-
-.cat-circle {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: #ffffff;
-    display: flex;
+.order-car-anchor {
+    position: relative;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    width: 46px;
+    /* было больше — теперь компактнее внутри пилюли */
+    height: 27px;
 }
 
-.cat-icon-item:not(.is-disabled):hover .cat-circle {
-    transform: translateY(-2px);
+.order-btn-car-img {
+    width: 58px;
+    height: 28px;
+    object-fit: contain;
+    display: block;
+    transform: scale(1.45);
+    transform-origin: center;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cat-icon-item.active .cat-circle {
-    background: #111111;
-    color: #ffffff;
+.order-btn-car-img.is-hidden-slot {
+    opacity: 0;
+    transform: translateX(-10px) scale(1.3);
+    transition: none;
 }
 
-.cat-label {
-    font-size: 10px;
-    font-weight: 500;
-    color: #374151;
+.price-modal-card,
+.modal-bottom-actions,
+.modal-order-pill,
+.order-car-anchor {
+    overflow: visible;
 }
 
-/* ================= КАРУСЕЛЬ ЦВЕТОВ (EXTERIOR COLOURS) ================= */
-.showcase-colours {
+.drifting-porsche-car {
     position: relative;
-    height: 146px;
-    width: 100%;
-    overflow: hidden;
-}
-
-.showcase-colours .showcase-item {
-    position: absolute;
-    bottom: 6px;
-    left: 50%;
-    width: 230px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    transition:
-        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.38s ease;
+    z-index: 30;
     will-change: transform, opacity;
 }
 
-.showcase-colours .showcase-item .showcase-visual {
-    width: 230px;
-    height: 116px;
-    transform-origin: bottom center;
-    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.showcase-colours .showcase-item .showcase-label {
-    font-size: 11px;
-    line-height: 1.25;
-    white-space: nowrap;
-    transition: color 0.3s ease, font-weight 0.3s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.option-card.is-focused .showcase-colours .showcase-item.is-carousel-color {
-    pointer-events: auto !important;
-    cursor: pointer;
-}
-
-/* ЛЕВЫЙ СЛОТ: максимально близко к центральной машине */
-.showcase-colours .showcase-item.pos-left {
-    transform: translateX(-50%) translateX(-186px);
-    opacity: 0.78;
-    z-index: 2;
-}
-
-.showcase-colours .showcase-item.pos-left .showcase-visual {
-    transform: translateY(-8px) scale(0.64);
-}
-
-.showcase-colours .showcase-item.pos-left .showcase-label {
-    color: #8c919a;
-    font-weight: 400;
-    transform: translateX(-24px);
-}
-
-.option-card.is-focused .showcase-colours .showcase-item.pos-left.is-carousel-color:hover {
-    opacity: 0.96;
-}
-
-/* ЦЕНТРАЛЬНЫЙ СЛОТ */
-.showcase-colours .showcase-item.pos-center {
-    transform: translateX(-50%) translateX(0px);
-    opacity: 1;
-    z-index: 5;
-}
-
-.showcase-colours .showcase-item.pos-center .showcase-visual {
-    transform: translateY(0px) scale(1);
-}
-
-.showcase-colours .showcase-item.pos-center .showcase-label {
-    color: #111111;
-    font-weight: 500;
-    transform: translateX(0px);
-}
-
-/* ПРАВЫЙ СЛОТ: максимально близко к центральной машине */
-.showcase-colours .showcase-item.pos-right {
-    transform: translateX(-50%) translateX(185px);
-    opacity: 0.78;
-    z-index: 2;
-}
-
-.showcase-colours .showcase-item.pos-right .showcase-visual {
-    transform: translateY(-8px) scale(0.64);
-}
-
-.showcase-colours .showcase-item.pos-right .showcase-label {
-    color: #8c919a;
-    font-weight: 400;
-    transform: translateX(24px);
-}
-
-.option-card.is-focused .showcase-colours .showcase-item.pos-right.is-carousel-color:hover {
-    opacity: 0.96;
+.order-car-anchor,
+.tire-smoke-puff,
+.tire-smoke-puff.is-active,
+.drifting-porsche-car {
+    pointer-events: none !important;
+    user-select: none;
 }
