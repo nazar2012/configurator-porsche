@@ -70,7 +70,7 @@ import spyderGrey1 from './img/porsche/views/view-1-grey-spyder.jpeg';
 import spyderGrey3 from './img/porsche/views/view-3-grey-spyder.jpeg';
 import spyderGrey4 from './img/porsche/views/view-4-grey-spyder.jpeg';
 
-// Варианты цвета салона (7 и 8 ракурсы; heritage = базовые view-7.png и view-8.png)
+// Варианты цвета салона (базовые сиденья Adaptive 18-way — 7 и 8 ракурсы)
 import beigeView7 from './img/porsche/views/view-7-beige.jpeg';
 import beigeView8 from './img/porsche/views/view-8-beige.jpeg';
 
@@ -83,11 +83,29 @@ import bordeauxView8 from './img/porsche/views/view-8-bordeaux.jpeg';
 import truffleView7 from './img/porsche/views/view-7-truffle.jpeg';
 import truffleView8 from './img/porsche/views/view-8-truffle.jpeg';
 
+// Full Bucket Seats (Carbon):
+import heritageFullBucket8 from './img/porsche/views/view-8-full-bucket.jpeg';
+import beigeFullBucket8 from './img/porsche/views/view-8-beige-full-bucket.jpeg';
+import crayonFullBucket8 from './img/porsche/views/view-8-crayon-full-bucket.jpeg';
+import bordeauxFullBucket8 from './img/porsche/views/view-8-bordeaux-full-bucket.jpeg';
+import truffleFullBucket8 from './img/porsche/views/view-8-truffle-full-bucket.jpeg';
+
+// Folding Bucket Seats:
+import heritageFoldingBucket8 from './img/porsche/views/view-8-folding-bucket.jpeg';
+import beigeFoldingBucket8 from './img/porsche/views/view-8-beige-folding-bucket.jpeg';
+import crayonFoldingBucket8 from './img/porsche/views/view-8-crayon-folding-bucket.jpeg';
+import bordeauxFoldingBucket8 from './img/porsche/views/view-8-bordeaux-folding-bucket.jpeg';
+import truffleFoldingBucket8 from './img/porsche/views/view-8-truffle-folding-bucket.jpeg';
+
 // Вид спереди и сверху для модального окна цены и дрифта
 import front911Img from './img/porsche/front-911.png';
 import top911Img from './img/porsche/top-911.png';
 import top911RedImg from './img/porsche/top-911-red.png';
 import top911GreyImg from './img/porsche/top-911-grey.png';
+
+import seatFullBucketImg from './img/porsche/options/seat-full-bucket.png';
+import seatAdaptive18Img from './img/porsche/options/seat-adaptive-18.png';
+import seatFoldingBucketImg from './img/porsche/options/seat-folding-bucket.png';
 
 const IMAGES = {
     models: {
@@ -130,6 +148,9 @@ const IMAGES = {
         wheelClassic: wheelClassicImg,
         wheelExclusive: wheelExclusiveImg,
         wheelSpyder: wheelSpyderImg,
+        seatFullBucket: seatFullBucketImg,
+        seatAdaptive18: seatAdaptive18Img,
+        seatFoldingBucket: seatFoldingBucketImg,
     },
     front911: front911Img,
     top911: top911Img,
@@ -174,12 +195,30 @@ const IMAGES = {
             },
         },
     },
+    // Базовые ракурсы салона (Adaptive Sports Seats Plus 18-way)
     interiorViewsById: {
         beige: [beigeView7, beigeView8],
         crayon: [crayonView7, crayonView8],
         heritage: [view7Img, view8Img],
         bordeaux: [bordeauxView7, bordeauxView8],
         truffle: [truffleView7, truffleView8],
+    },
+
+    seat8ViewByInteriorAndSeat: {
+        'full-bucket': {
+            beige: beigeFullBucket8, // замени на beigeFullBucket8
+            crayon: crayonFullBucket8, // замени на crayonFullBucket8
+            heritage: heritageFullBucket8, // замени на heritageFullBucket8
+            bordeaux: bordeauxFullBucket8, // замени на bordeauxFullBucket8
+            truffle: truffleFullBucket8, // замени на truffleFullBucket8
+        },
+        'folding-bucket': {
+            beige: beigeFoldingBucket8, // замени на beigeFoldingBucket8
+            crayon: crayonFoldingBucket8, // замени на crayonFoldingBucket8
+            heritage: heritageFoldingBucket8, // замени на heritageFoldingBucket8
+            bordeaux: bordeauxFoldingBucket8, // замени на bordeauxFoldingBucket8
+            truffle: truffleFoldingBucket8, // замени на truffleFoldingBucket8
+        },
     },
 };
 
@@ -269,7 +308,7 @@ const PORSCHE_MODELS = [
     },
 ];
 
-// Доплата за цвета кузова, диски и отделку салона
+// Доплата за цвета кузова, диски, отделку салона и сиденья
 const COLOR_PRICES = {
     silver: 0,
     red: 2207,
@@ -290,14 +329,20 @@ const INTERIOR_PRICES = {
     truffle: 4150,
 };
 
+const SEAT_PRICES = {
+    'adaptive-18': 0,
+    'full-bucket': 4210,
+    'folding-bucket': 3580,
+};
+
 // ==========================================
-// КАТЕГОРИИ ВНИЗУ (открываются Colours, Wheels и Materials)
+// КАТЕГОРИИ ВНИЗУ (открываются Colours, Wheels, Materials и Seats)
 // ==========================================
 const BOTTOM_CATEGORIES = [
     { id: 'colours', label: 'Colours', interactive: true },
     { id: 'wheels', label: 'Wheels', interactive: true },
     { id: 'materials', label: 'Materials', interactive: true },
-    { id: 'seats', label: 'Seats', interactive: false },
+    { id: 'seats', label: 'Seats', interactive: true },
     { id: 'options', label: 'Options', interactive: false },
     { id: 'technology', label: 'Technology', interactive: false },
     { id: 'packages', label: 'Packages', interactive: false },
@@ -454,10 +499,37 @@ const CONFIG_CARDS = [
             },
         ],
     },
+    {
+        id: 'seats',
+        title: 'Seats',
+        priceChip: '£0',
+        interactive: true,
+        items: [
+            {
+                id: 'full-bucket',
+                label: 'Full Bucket Seats (Carbon)',
+                img: IMAGES.options.seatFullBucket,
+                pos: 'side',
+            },
+            {
+                id: 'adaptive-18',
+                label: 'Adaptive Sports Seats Plus (18-way)',
+                img: IMAGES.options.seatAdaptive18,
+                pos: 'center',
+            },
+            {
+                id: 'folding-bucket',
+                label: 'Folding Bucket Seats',
+                img: IMAGES.options.seatFoldingBucket,
+                pos: 'side',
+            },
+        ],
+    },
 ];
 
-const DRAWER_ORDER = ['colours', 'wheels', 'materials'];
+const DRAWER_ORDER = ['colours', 'wheels', 'materials', 'seats'];
 const INTERIOR_ORDER = ['beige', 'crayon', 'heritage', 'bordeaux', 'truffle'];
+const SEAT_ORDER = ['full-bucket', 'adaptive-18', 'folding-bucket'];
 
 const ALL_MODELS_LIST = ['718', '911', 'Taycan', 'Panamera', 'Macan', 'Cayenne'];
 const ALL_BODY_LIST = ['Coupe', 'Cabriolet', 'Targa', 'Roadster', 'SUV', 'Sport Turismo', 'Cross Turismo'];
@@ -512,6 +584,7 @@ const PorscheFallbackImg = ({ src, alt, className, label }) => {
 export default function PorscheConfigurator() {
     // Состояния главного экрана и карусели моделей
     const [screen, setScreen] = useState('overview');
+    const [isEnteringConfig, setIsEnteringConfig] = useState(false);
     const [modelIndex, setModelIndex] = useState(1);
     const [dragOffset, setDragOffset] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
@@ -524,6 +597,7 @@ export default function PorscheConfigurator() {
     const [selectedColorId, setSelectedColorId] = useState('silver'); // 'silver' | 'red' | 'grey'
     const [selectedWheelId, setSelectedWheelId] = useState('exclusive'); // 'exclusive' | 'classic' | 'spyder'
     const [selectedInteriorId, setSelectedInteriorId] = useState('heritage'); // 'beige' | 'crayon' | 'heritage' | 'bordeaux' | 'truffle'
+    const [selectedSeatId, setSelectedSeatId] = useState('adaptive-18'); // 'adaptive-18' | 'full-bucket' | 'folding-bucket'
     const [activeDrawer, setActiveDrawer] = useState(null);
     const [priceModalOpen, setPriceModalOpen] = useState(false);
     const [techDataOpen, setTechDataOpen] = useState(false);
@@ -543,7 +617,7 @@ export default function PorscheConfigurator() {
     const driftAudioRef = useRef(null);
     const audioTimersRef = useRef({ delay: null, fadeStart: null, fadeStep: null });
 
-    // Свайп между карточками Colours / Wheels / Materials
+    // Свайп между карточками Colours / Wheels / Materials / Seats
     const [drawerDragOffset, setDrawerDragOffset] = useState(0);
     const [isDrawerDragging, setIsDrawerDragging] = useState(false);
     const drawerDragStartX = useRef(0);
@@ -566,7 +640,15 @@ export default function PorscheConfigurator() {
         wheelMap && wheelMap[idx] ? wheelMap[idx] : defaultImg
     );
 
-    const interiorViews = IMAGES.interiorViewsById[selectedInteriorId] || [view7Img, view8Img];
+    const baseInteriorViews = IMAGES.interiorViewsById[selectedInteriorId] || [view7Img, view8Img];
+    const [baseView7, baseView8] = IMAGES.interiorViewsById[selectedInteriorId] || [view7Img, view8Img];
+    const customView8 =
+        selectedSeatId !== 'adaptive-18'
+            ? IMAGES.seat8ViewByInteriorAndSeat[selectedSeatId]?.[selectedInteriorId] || baseView8
+            : baseView8;
+
+    const interiorViews = [baseView7, customView8];
+
     const activeViews = [...exteriorViews, ...interiorViews];
 
     const selectedModel = PORSCHE_MODELS[modelIndex];
@@ -574,7 +656,13 @@ export default function PorscheConfigurator() {
     const colorExtraPrice = COLOR_PRICES[selectedColorId] || 0;
     const wheelExtraPrice = WHEEL_PRICES[selectedWheelId] || 0;
     const interiorExtraPrice = INTERIOR_PRICES[selectedInteriorId] || 0;
-    const totalOptionsSum = selectedModel.optionsSum + colorExtraPrice + wheelExtraPrice + interiorExtraPrice;
+    const seatExtraPrice = SEAT_PRICES[selectedSeatId] || 0;
+    const totalOptionsSum =
+        selectedModel.optionsSum +
+        colorExtraPrice +
+        wheelExtraPrice +
+        interiorExtraPrice +
+        seatExtraPrice;
     const totalPrice = selectedModel.basePrice + totalOptionsSum;
     const activeCardIndex = DRAWER_ORDER.indexOf(activeDrawer);
 
@@ -608,7 +696,7 @@ export default function PorscheConfigurator() {
     };
 
     const openCarConfigurator = (idx) => {
-        if (didDragRef.current) return;
+        if (didDragRef.current || isEnteringConfig) return;
         if (idx !== modelIndex) {
             setModelIndex(idx);
             return;
@@ -616,10 +704,15 @@ export default function PorscheConfigurator() {
 
         if (PORSCHE_MODELS[idx].id !== 'carrera-s') return;
 
-        setViewIndex(0);
-        setActiveDrawer(null);
-        setPriceModalOpen(false);
-        setScreen('configurator');
+        setIsEnteringConfig(true);
+
+        setTimeout(() => {
+            setViewIndex(0);
+            setActiveDrawer(null);
+            setPriceModalOpen(false);
+            setScreen('configurator');
+            setIsEnteringConfig(false);
+        }, 580);
     };
 
     // Стрелки 8 ракурсов
@@ -638,6 +731,9 @@ export default function PorscheConfigurator() {
         if (drawerId === 'materials' && viewIndex < 6) {
             setSlideDir('next');
             setViewIndex(6);
+        } else if (drawerId === 'seats' && viewIndex !== 7) {
+            setSlideDir('next');
+            setViewIndex(7);
         } else if ((drawerId === 'colours' || drawerId === 'wheels') && viewIndex >= 6) {
             setSlideDir('prev');
             setViewIndex(0);
@@ -726,19 +822,22 @@ export default function PorscheConfigurator() {
         playPorscheDriftSound();
 
         const startTime = performance.now();
-        const duration = 1750;
+        const duration = 2650;
         let lastSpawnTime = 0;
         let poolIdx = 0;
 
         const smoothStep = (x) => x * x * (3 - 2 * x);
         const smootherStep = (x) => x * x * x * (x * (x * 6 - 15) + 10);
 
-        const getPoint = (p) => {
-            const entryX = 240;
-            const entryY = -26;
-            const rx = 86;
-            const ry = 74;
+        const isMobile = window.innerWidth < 640;
+        const entryX = isMobile ? 120 : 240;
+        const entryY = isMobile ? -18 : -26;
+        const rx = isMobile ? 52 : 86;
+        const ry = isMobile ? 46 : 74;
+        const exitX = isMobile ? 340 : 560;
 
+        // Оригинальная траектория: выезд -> пончик -> уход вправо
+        const getMainPoint = (p) => {
             if (p <= 0.28) {
                 const k = smootherStep(p / 0.28);
                 return {
@@ -760,7 +859,7 @@ export default function PorscheConfigurator() {
 
             const k = smoothStep((p - 0.76) / (1 - 0.76));
             return {
-                x: entryX + k * 560,
+                x: entryX + k * exitX,
                 y: entryY - k * 42,
             };
         };
@@ -768,30 +867,68 @@ export default function PorscheConfigurator() {
         const animate = (now) => {
             const elapsed = now - startTime;
             const rawT = Math.min(elapsed / duration, 1);
-            const t = smootherStep(rawT);
 
-            const curr = getPoint(t);
-            const eps = 0.006;
-            const next = getPoint(Math.min(1, t + eps));
-            const prev = getPoint(Math.max(0, t - eps));
+            let x = 0;
+            let y = 0;
+            let angle = 0;
+            let opacity = 1;
+            let driftIntensity = 1;
 
-            const vx = next.x - prev.x;
-            const vy = next.y - prev.y;
-            const slipOffset = -12 * Math.sin(Math.PI * rawT);
-            const angle = (Math.atan2(vy, vx) * 180) / Math.PI + slipOffset;
+            if (rawT <= 0.66) {
+                // ФАЗА 1: Оригинальный дрифт без изменений (0.00 -> 0.66)
+                const subT = rawT / 0.66;
+                const t = smootherStep(subT);
 
-            const x = curr.x;
-            const y = curr.y;
+                const curr = getMainPoint(t);
+                const eps = 0.006;
+                const next = getMainPoint(Math.min(1, t + eps));
+                const prev = getMainPoint(Math.max(0, t - eps));
+
+                const vx = next.x - prev.x;
+                const vy = next.y - prev.y;
+                const slipOffset = -12 * Math.sin(Math.PI * subT);
+
+                x = curr.x;
+                y = curr.y;
+                angle = (Math.atan2(vy, vx) * 180) / Math.PI + slipOffset;
+                opacity = subT > 0.90 ? Math.max(0, 1 - (subT - 0.90) / 0.10) : 1;
+                driftIntensity = subT > 0.05 && subT < 0.88 ? 1 : 0;
+            } else {
+                // ФАЗА 2: Заезд с правого нижнего угла через низ + занос боком на кнопку (0.66 -> 1.00)
+                const p = (rawT - 0.66) / 0.34;
+                const k = smootherStep(p);
+
+                const p0 = { x: isMobile ? 250 : 460, y: isMobile ? 105 : 160 };
+                const p1 = { x: isMobile ? 45 : 85, y: isMobile ? 92 : 135 };
+                const p2 = { x: 0, y: 0 };
+
+                const oneMinusK = 1 - k;
+                x = oneMinusK * oneMinusK * p0.x + 2 * oneMinusK * k * p1.x + k * k * p2.x;
+                y = oneMinusK * oneMinusK * p0.y + 2 * oneMinusK * k * p1.y + k * k * p2.y;
+
+                // Нос смотрит по движению влево-вверх (-160°), затем корма уходит в занос и выравнивается в 0°
+                if (p < 0.48) {
+                    const sub = p / 0.48;
+                    angle = -162 + sub * 20;
+                } else {
+                    const sub = smootherStep((p - 0.48) / 0.52);
+                    const whip = Math.sin(Math.PI * sub) * 18;
+                    angle = -142 + sub * 142 + whip;
+                }
+
+                opacity = p < 0.12 ? p / 0.12 : 1;
+                driftIntensity = p > 0.32 && p < 0.92 ? 1 : 0;
+            }
+
             const rad = (angle * Math.PI) / 180;
-            const scale = 1.45 + 0.06 * Math.sin(Math.PI * rawT);
-            const opacity = rawT > 0.88 ? Math.max(0, 1 - (rawT - 0.88) / 0.12) : 1;
+            const scale = 1.45 + 0.05 * Math.sin(Math.PI * Math.min(rawT / 0.66, 1));
 
             if (driftingCarRef.current) {
                 driftingCarRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${angle.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
                 driftingCarRef.current.style.opacity = opacity.toFixed(2);
             }
 
-            if (rawT > 0.05 && rawT < 0.85 && now - lastSpawnTime > 48) {
+            if (driftIntensity > 0 && opacity > 0.5 && now - lastSpawnTime > 46) {
                 lastSpawnTime = now;
                 const el = smokeRefs.current[poolIdx % 14];
                 poolIdx += 1;
@@ -802,7 +939,7 @@ export default function PorscheConfigurator() {
                     const rearY = Math.round(y + Math.sin(rad) * rearOffset);
                     const driftX = Math.round(-Math.cos(rad) * 16 + (Math.random() * 10 - 5));
                     const driftY = Math.round(-Math.sin(rad) * 16 + 10);
-                    const size = Math.round(22 + rawT * 24);
+                    const size = Math.round(22 + rawT * 18);
 
                     el.style.setProperty('--x', `${rearX}px`);
                     el.style.setProperty('--y', `${rearY}px`);
@@ -826,11 +963,11 @@ export default function PorscheConfigurator() {
         setTimeout(() => {
             if (driftRafRef.current) cancelAnimationFrame(driftRafRef.current);
             if (driftingCarRef.current) {
-                driftingCarRef.current.style.transform = '';
-                driftingCarRef.current.style.opacity = '';
+                driftingCarRef.current.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg) scale(1.45)';
+                driftingCarRef.current.style.opacity = '1';
             }
             setIsOrdering(false);
-        }, 1950);
+        }, duration + 80);
     };
 
     useEffect(() => {
@@ -930,7 +1067,7 @@ export default function PorscheConfigurator() {
 
             {/* ЭКРАН 1: MODEL OVERVIEW */}
             {screen === 'overview' && (
-                <main className="overview-screen">
+                <main className={`overview-screen ${isEnteringConfig ? 'is-transitioning-out' : ''}`}>
                     <div className="overview-heading">
                         <span className="overview-subtitle">Model overview</span>
                         <h1 className="overview-title">{selectedModel.name}</h1>
@@ -944,6 +1081,34 @@ export default function PorscheConfigurator() {
                         onPointerUp={handleOverviewPointerUp}
                         onPointerCancel={handleOverviewPointerUp}
                     >
+                        <button
+                            type="button"
+                            className="overview-arrow-btn left"
+                            disabled={modelIndex === 0}
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() => setModelIndex((prev) => Math.max(0, prev - 1))}
+                            aria-label="Previous model"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                <path d="M15 18l-6-6 6-6" />
+                            </svg>
+                        </button>
+
+                        <button
+                            type="button"
+                            className="overview-arrow-btn right"
+                            disabled={modelIndex === PORSCHE_MODELS.length - 1}
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() =>
+                                setModelIndex((prev) => Math.min(PORSCHE_MODELS.length - 1, prev + 1))
+                            }
+                            aria-label="Next model"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
+                        </button>
+
                         <div
                             className="overview-carousel-track"
                             style={{
@@ -954,10 +1119,11 @@ export default function PorscheConfigurator() {
                             {PORSCHE_MODELS.map((car, idx) => {
                                 const isCenter = idx === modelIndex;
                                 const isConfigurable = isCenter && car.id === 'carrera-s';
+                                const sideDirClass = idx < modelIndex ? 'is-prev-side' : idx > modelIndex ? 'is-next-side' : '';
                                 return (
                                     <div
                                         key={car.id}
-                                        className={`overview-slide ${isCenter ? 'is-center' : 'is-side'} ${isConfigurable ? 'is-clickable' : ''
+                                        className={`overview-slide ${isCenter ? 'is-center' : `is-side ${sideDirClass}`} ${isConfigurable ? 'is-clickable' : ''
                                             }`}
                                         onClick={() => openCarConfigurator(idx)}
                                     >
@@ -1106,7 +1272,7 @@ export default function PorscheConfigurator() {
 
                         <div className="stage-car-frame">
                             <div
-                                key={`${selectedColorId}-${selectedWheelId}-${selectedInteriorId}-${viewIndex}`}
+                                key={`${selectedColorId}-${selectedWheelId}-${selectedInteriorId}-${selectedSeatId}-${viewIndex}`}
                                 className={`stage-car-anim ${slideDir === 'next' ? 'slide-from-right' : 'slide-from-left'}`}
                             >
                                 <PorscheFallbackImg
@@ -1130,7 +1296,7 @@ export default function PorscheConfigurator() {
                         </button>
                     </div>
 
-                    {/* Выезжающая карусель карточек (Colours, Wheels и Materials) */}
+                    {/* Выезжающая карусель карточек (Colours, Wheels, Materials и Seats) */}
                     {activeDrawer && DRAWER_ORDER.includes(activeDrawer) && (
                         <div className="cards-drawer-overlay" onClick={() => setActiveDrawer(null)}>
                             <div
@@ -1179,7 +1345,11 @@ export default function PorscheConfigurator() {
                                                                     ? INTERIOR_PRICES[selectedInteriorId] > 0
                                                                         ? `+${INTERIOR_PRICES[selectedInteriorId].toLocaleString('en-GB')}`
                                                                         : '£0'
-                                                                    : card.priceChip}
+                                                                    : card.id === 'seats'
+                                                                        ? SEAT_PRICES[selectedSeatId] > 0
+                                                                            ? `+${SEAT_PRICES[selectedSeatId].toLocaleString('en-GB')}`
+                                                                            : '£0'
+                                                                        : card.priceChip}
                                                     </span>
                                                 </div>
 
@@ -1188,7 +1358,9 @@ export default function PorscheConfigurator() {
                                                         const isColorCard = card.id === 'colours';
                                                         const isWheelCard = card.id === 'wheels';
                                                         const isMaterialCard = card.id === 'materials';
-                                                        const isClickableItem = isColorCard || isWheelCard || isMaterialCard;
+                                                        const isSeatCard = card.id === 'seats';
+                                                        const isClickableItem =
+                                                            isColorCard || isWheelCard || isMaterialCard || isSeatCard;
 
                                                         let dynamicPosClass = `pos-${item.pos}`;
                                                         if (isColorCard) {
@@ -1222,6 +1394,14 @@ export default function PorscheConfigurator() {
                                                             else if (diff === 1) dynamicPosClass = 'pos-right';
                                                             else if (diff === -2) dynamicPosClass = 'pos-far-left';
                                                             else dynamicPosClass = 'pos-far-right';
+                                                        } else if (isSeatCard) {
+                                                            const centerIdx = SEAT_ORDER.indexOf(selectedSeatId);
+                                                            const itemIdx = SEAT_ORDER.indexOf(item.id);
+                                                            const diff = (itemIdx - centerIdx + 3) % 3;
+
+                                                            if (diff === 0) dynamicPosClass = 'pos-center';
+                                                            else if (diff === 1) dynamicPosClass = 'pos-right';
+                                                            else dynamicPosClass = 'pos-left';
                                                         }
 
                                                         return (
@@ -1256,6 +1436,12 @@ export default function PorscheConfigurator() {
                                                                             setSlideDir('next');
                                                                             setViewIndex(6);
                                                                         }
+                                                                    } else if (isSeatCard) {
+                                                                        setSelectedSeatId(item.id);
+                                                                        if (viewIndex !== 7) {
+                                                                            setSlideDir('next');
+                                                                            setViewIndex(7);
+                                                                        }
                                                                     }
                                                                 }}
                                                             >
@@ -1273,6 +1459,33 @@ export default function PorscheConfigurator() {
                                                                             className={`leather-swatch ${item.stitched ? 'is-stitched' : ''}`}
                                                                             style={{ background: item.swatch }}
                                                                         />
+                                                                    )}
+                                                                    {item.seatBadge && (
+                                                                        <div className="seat-visual-box">
+                                                                            <svg viewBox="0 0 80 88" className="seat-silhouette-svg" fill="none">
+                                                                                <path
+                                                                                    d="M27 14C27 9.5 31 6 40 6C49 6 53 9.5 53 14L56 54C56 58 53 61 49 61H31C27 61 24 58 24 54L27 14Z"
+                                                                                    fill="currentColor"
+                                                                                    fillOpacity="0.12"
+                                                                                    stroke="currentColor"
+                                                                                    strokeWidth="2.2"
+                                                                                />
+                                                                                <path
+                                                                                    d="M31 20L32 52M49 20L48 52M33 26H47"
+                                                                                    stroke="currentColor"
+                                                                                    strokeWidth="1.6"
+                                                                                    strokeLinecap="round"
+                                                                                />
+                                                                                <path
+                                                                                    d="M22 65C22 62.5 24.5 61 28 61H52C55.5 61 58 62.5 58 65L60 76C60 79 57.5 81 54 81H26C22.5 81 20 79 20 76L22 65Z"
+                                                                                    fill="currentColor"
+                                                                                    fillOpacity="0.18"
+                                                                                    stroke="currentColor"
+                                                                                    strokeWidth="2.2"
+                                                                                />
+                                                                            </svg>
+                                                                            <span className="seat-spec-chip">{item.seatBadge}</span>
+                                                                        </div>
                                                                     )}
                                                                 </div>
                                                                 <span className="showcase-label">{item.label}</span>

@@ -2023,3 +2023,544 @@ body,
         font-size: 14px;
     }
 }
+
+.overview-arrow-btn {
+    display: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    background: rgba(255, 255, 255, 0.94);
+    color: #111111;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 15;
+    transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.overview-arrow-btn.left {
+    left: 12px;
+}
+
+.overview-arrow-btn.right {
+    right: 12px;
+}
+
+.overview-arrow-btn:active:not(:disabled) {
+    transform: translateY(-50%) scale(0.94);
+}
+
+.overview-arrow-btn:disabled {
+    opacity: 0.28;
+    cursor: default;
+    box-shadow: none;
+}
+
+@media (max-width: 960px) {
+    .overview-arrow-btn {
+        display: flex;
+    }
+}
+
+/* ================= ПЛАВНЫЙ ВХОД В КОНФИГУРАТОР ================= */
+.overview-heading,
+.overview-specs-grid,
+.spec-col,
+.overview-arrow-btn {
+    transition:
+        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease;
+}
+
+.overview-slide {
+    transition:
+        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.48s ease;
+}
+
+/* При нажатии на машину: центральная машина приближается, всё остальное разъезжается */
+.overview-screen.is-transitioning-out {
+    pointer-events: none;
+}
+
+.overview-screen.is-transitioning-out .overview-heading {
+    transform: translateY(-28px);
+    opacity: 0;
+}
+
+.overview-screen.is-transitioning-out .overview-slide.is-center {
+    transform: translateY(-16px) scale(1.26);
+    opacity: 1;
+}
+
+.overview-screen.is-transitioning-out .overview-slide.is-prev-side {
+    transform: translateX(-220px) scale(0.54);
+    opacity: 0;
+}
+
+.overview-screen.is-transitioning-out .overview-slide.is-next-side {
+    transform: translateX(220px) scale(0.54);
+    opacity: 0;
+}
+
+.overview-screen.is-transitioning-out .overview-arrow-btn.left {
+    transform: translate(-60px, -50%);
+    opacity: 0;
+}
+
+.overview-screen.is-transitioning-out .overview-arrow-btn.right {
+    transform: translate(60px, -50%);
+    opacity: 0;
+}
+
+.overview-screen.is-transitioning-out .overview-specs-grid {
+    opacity: 0;
+    transform: translateY(36px);
+}
+
+.overview-screen.is-transitioning-out .spec-col:nth-child(-n+3) {
+    transform: translateX(-70px);
+}
+
+.overview-screen.is-transitioning-out .spec-col:nth-child(n+4) {
+    transform: translateX(70px);
+}
+
+/* Появление элементов самого конфигуратора
+.config-screen .config-car-img.is-exterior {
+    animation: configCarZoomIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+} */
+
+.config-screen .back-overview-btn {
+    animation: configSlideFromLeft 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.config-screen .save-config-static {
+    animation: configSlideFromRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.config-screen .config-model-title {
+    animation: configTitleDropIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.config-screen .stage-arrow-btn.left {
+    animation: configArrowLeftIn 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.config-screen .stage-arrow-btn.right {
+    animation: configArrowRightIn 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.config-screen .tech-data-anchor {
+    animation: configSlideFromLeft 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.config-screen .total-price-box {
+    animation: configSlideFromRight 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.config-screen .category-icons-row {
+    animation: configBottomRise 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+@keyframes configCarZoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.86);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes configSlideFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-44px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes configSlideFromRight {
+    from {
+        opacity: 0;
+        transform: translateX(44px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes configTitleDropIn {
+    from {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes configArrowLeftIn {
+    from {
+        opacity: 0;
+        transform: translate(-36px, -50%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(0, -50%);
+    }
+}
+
+@keyframes configArrowRightIn {
+    from {
+        opacity: 0;
+        transform: translate(36px, -50%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(0, -50%);
+    }
+}
+
+@keyframes configBottomRise {
+    from {
+        opacity: 0;
+        transform: translateY(34px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ================= КАРУСЕЛЬ СИДЕНИЙ (SEATS) ================= */
+.showcase-seats {
+    position: relative;
+    height: 154px;
+    width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.showcase-seats .showcase-item {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 112px;
+    padding: 0 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+}
+
+.showcase-seats .showcase-item.pos-center {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 1;
+    z-index: 3;
+}
+
+.showcase-seats .showcase-item.pos-left {
+    transform: translate3d(calc(-50% - var(--wheel-offset, 128px)), 0, 0) scale(0.78);
+    opacity: 0.5;
+    z-index: 2;
+}
+
+.showcase-seats .showcase-item.pos-right {
+    transform: translate3d(calc(-50% + var(--wheel-offset, 128px)), 0, 0) scale(0.78);
+    opacity: 0.5;
+    z-index: 2;
+}
+
+.showcase-seats .showcase-item.pos-hidden {
+    transform: translate3d(-50%, 16px, 0) scale(0.6);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.seat-visual-box {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 18px;
+    background: #f5f5f7;
+    color: #111111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.showcase-seats .pos-center .seat-visual-box {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+.seat-silhouette-svg {
+    width: 48px;
+    height: 52px;
+}
+
+.seat-spec-chip {
+    position: absolute;
+    bottom: 6px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 5px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.08);
+    color: inherit;
+}
+
+.showcase-seats .pos-center .seat-spec-chip {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.showcase-seats .showcase-item .showcase-label {
+    width: 100%;
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    word-break: break-word;
+    min-height: 36px;
+}
+
+@media (max-width: 640px) {
+    .showcase-seats {
+        height: 144px;
+    }
+
+    .showcase-seats .showcase-item {
+        width: 94px;
+    }
+
+    .seat-visual-box {
+        width: 68px;
+        height: 68px;
+        border-radius: 15px;
+    }
+
+    .seat-silhouette-svg {
+        width: 38px;
+        height: 42px;
+    }
+
+    .showcase-seats .showcase-item .showcase-label {
+        font-size: 9px;
+        min-height: 34px;
+    }
+}
+
+/* ================= КАРУСЕЛЬ СИДЕНИЙ (SEATS) ================= */
+.showcase-seats {
+    position: relative;
+    height: 154px;
+    width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.showcase-seats .showcase-item {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 112px;
+    padding: 0 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+}
+
+.showcase-seats .showcase-item.pos-center {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 1;
+    z-index: 4;
+    pointer-events: auto;
+}
+
+.showcase-seats .showcase-item.pos-left {
+    transform: translate3d(calc(-50% - var(--wheel-offset, 128px)), 0, 0) scale(0.78);
+    opacity: 0.55;
+    z-index: 3;
+    pointer-events: auto;
+}
+
+.showcase-seats .showcase-item.pos-right {
+    transform: translate3d(calc(-50% + var(--wheel-offset, 128px)), 0, 0) scale(0.78);
+    opacity: 0.55;
+    z-index: 3;
+    pointer-events: auto;
+}
+
+.seat-visual-box {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 18px;
+    background: #f5f5f7;
+    color: #111111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.showcase-seats .pos-center .seat-visual-box {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+.seat-silhouette-svg {
+    width: 46px;
+    height: 50px;
+}
+
+.seat-spec-chip {
+    position: absolute;
+    bottom: 6px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.08);
+    color: inherit;
+}
+
+.showcase-seats .pos-center .seat-spec-chip {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.showcase-seats .showcase-item .showcase-label {
+    width: 100%;
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    word-break: break-word;
+    min-height: 36px;
+}
+
+@media (max-width: 640px) {
+    .showcase-seats {
+        height: 144px;
+    }
+
+    .showcase-seats .showcase-item {
+        width: 94px;
+    }
+
+    .seat-visual-box {
+        width: 68px;
+        height: 68px;
+        border-radius: 15px;
+    }
+
+    .seat-silhouette-svg {
+        width: 36px;
+        height: 40px;
+    }
+
+    .showcase-seats .showcase-item .showcase-label {
+        font-size: 9px;
+        min-height: 34px;
+    }
+}
+
+.showcase-seats .showcase-visual {
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.showcase-seats .showcase-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.14));
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+
+.showcase-seats .pos-center .showcase-visual img {
+    transform: scale(1.06);
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.22));
+}
+
+@media (max-width: 640px) {
+    .showcase-seats .showcase-visual {
+        width: 78px;
+        height: 78px;
+    }
+}
+
+/* ================= САЛОН НА МОБИЛЬНЫХ ЭКРАНАХ ================= */
+@media (max-width: 640px) {
+    .porsche-app.has-interior-bg .config-stage {
+        min-height: calc(100dvh - 190px);
+        align-items: center;
+        padding-inline: 12px;
+    }
+
+    .porsche-app.has-interior-bg .config-stage.has-drawer-open {
+        transform: translateY(-48px);
+    }
+
+    .config-car-img.is-interior {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: 46dvh;
+        object-fit: contain;
+        border-radius: 14px;
+    }
+
+    .porsche-app.has-interior-bg .stage-arrow-btn {
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 6;
+    }
+}
+
+@media (max-width: 400px) {
+    .config-car-img.is-interior {
+        max-height: 40dvh;
+        border-radius: 12px;
+    }
+
+    .porsche-app.has-interior-bg .config-stage.has-drawer-open {
+        transform: translateY(-56px);
+    }
+}
