@@ -107,6 +107,33 @@ import seatFullBucketImg from './img/porsche/options/seat-full-bucket.png';
 import seatAdaptive18Img from './img/porsche/options/seat-adaptive-18.png';
 import seatFoldingBucketImg from './img/porsche/options/seat-folding-bucket.png';
 
+// Миниатюры для карточки Options (карбоновый капот)
+import optionHoodStandardImg from './img/porsche/options/hood-standard.jpeg';
+import optionHoodCarbonImg from './img/porsche/options/hood-carbon.jpeg';
+
+// View 2 (индекс 1) — 3 фото по цветам
+import carbonHoodSilver2 from './img/porsche/views/hood/view-2-carbon-hood.jpeg';
+import carbonHoodRed2 from './img/porsche/views/hood/view-2-red-carbon-hood.jpeg';
+import carbonHoodGrey2 from './img/porsche/views/hood/view-2-grey-carbon-hood.jpeg';
+
+// View 6 (индекс 5) — 3 фото по цветам
+import carbonHoodSilver6 from './img/porsche/views/hood/view-6-carbon-hood.jpeg';
+import carbonHoodRed6 from './img/porsche/views/hood/view-6-red-carbon-hood.jpeg';
+import carbonHoodGrey6 from './img/porsche/views/hood/view-6-grey-carbon-hood.jpeg';
+
+// View 3 (индекс 2) — 9 фото (3 цвета × 3 вида дисков)
+import carbonHoodSilver3Exclusive from './img/porsche/views/hood/view-3-carbon-hood.jpeg';
+import carbonHoodSilver3Classic from './img/porsche/views/hood/view-3-classic-carbon-hood.jpeg';
+import carbonHoodSilver3Spyder from './img/porsche/views/hood/view-3-spyder-carbon-hood.jpeg';
+
+import carbonHoodRed3Exclusive from './img/porsche/views/hood/view-3-red-carbon-hood.jpeg';
+import carbonHoodRed3Classic from './img/porsche/views/hood/view-3-red-classic-carbon-hood.jpeg';
+import carbonHoodRed3Spyder from './img/porsche/views/hood/view-3-red-spyder-carbon-hood.jpeg';
+
+import carbonHoodGrey3Exclusive from './img/porsche/views/hood/view-3-grey-carbon-hood.jpeg';
+import carbonHoodGrey3Classic from './img/porsche/views/hood/view-3-grey-classic-carbon-hood.jpeg';
+import carbonHoodGrey3Spyder from './img/porsche/views/hood/view-3-grey-spyder-carbon-hood.jpeg';
+
 const IMAGES = {
     models: {
         targa: targaImg,
@@ -151,6 +178,37 @@ const IMAGES = {
         seatFullBucket: seatFullBucketImg,
         seatAdaptive18: seatAdaptive18Img,
         seatFoldingBucket: seatFoldingBucketImg,
+        hoodStandard: optionHoodStandardImg,
+        hoodCarbon: optionHoodCarbonImg,
+    },
+    carbonHoodViewsByColor: {
+        silver: {
+            view2: carbonHoodSilver2,
+            view6: carbonHoodSilver6,
+            view3ByWheel: {
+                exclusive: carbonHoodSilver3Exclusive,
+                classic: carbonHoodSilver3Classic,
+                spyder: carbonHoodSilver3Spyder,
+            },
+        },
+        red: {
+            view2: carbonHoodRed2,
+            view6: carbonHoodRed6,
+            view3ByWheel: {
+                exclusive: carbonHoodRed3Exclusive,
+                classic: carbonHoodRed3Classic,
+                spyder: carbonHoodRed3Spyder,
+            },
+        },
+        grey: {
+            view2: carbonHoodGrey2,
+            view6: carbonHoodGrey6,
+            view3ByWheel: {
+                exclusive: carbonHoodGrey3Exclusive,
+                classic: carbonHoodGrey3Classic,
+                spyder: carbonHoodGrey3Spyder,
+            },
+        },
     },
     front911: front911Img,
     top911: top911Img,
@@ -335,6 +393,11 @@ const SEAT_PRICES = {
     'folding-bucket': 3580,
 };
 
+const OPTION_HOOD_PRICES = {
+    standard: 0,
+    carbon: 3450,
+};
+
 // ==========================================
 // КАТЕГОРИИ ВНИЗУ (открываются Colours, Wheels, Materials и Seats)
 // ==========================================
@@ -343,7 +406,7 @@ const BOTTOM_CATEGORIES = [
     { id: 'wheels', label: 'Wheels', interactive: true },
     { id: 'materials', label: 'Materials', interactive: true },
     { id: 'seats', label: 'Seats', interactive: true },
-    { id: 'options', label: 'Options', interactive: false },
+    { id: 'options', label: 'Options', interactive: true },
     { id: 'technology', label: 'Technology', interactive: false },
     { id: 'packages', label: 'Packages', interactive: false },
     { id: 'accessories', label: 'Accessories', interactive: false },
@@ -525,9 +588,29 @@ const CONFIG_CARDS = [
             },
         ],
     },
+    {
+        id: 'options',
+        title: 'Exterior Options',
+        priceChip: '£0',
+        interactive: true,
+        items: [
+            {
+                id: 'standard',
+                label: 'Standard Bonnet in Exterior Colour',
+                img: IMAGES.options.hoodStandard,
+                pos: 'center',
+            },
+            {
+                id: 'carbon',
+                label: 'Carbon Fibre Bonnet',
+                img: IMAGES.options.hoodCarbon,
+                pos: 'right',
+            },
+        ],
+    },
 ];
 
-const DRAWER_ORDER = ['colours', 'wheels', 'materials', 'seats'];
+const DRAWER_ORDER = ['colours', 'wheels', 'materials', 'seats', 'options'];
 const INTERIOR_ORDER = ['beige', 'crayon', 'heritage', 'bordeaux', 'truffle'];
 const SEAT_ORDER = ['full-bucket', 'adaptive-18', 'folding-bucket'];
 
@@ -598,6 +681,7 @@ export default function PorscheConfigurator() {
     const [selectedWheelId, setSelectedWheelId] = useState('exclusive'); // 'exclusive' | 'classic' | 'spyder'
     const [selectedInteriorId, setSelectedInteriorId] = useState('heritage'); // 'beige' | 'crayon' | 'heritage' | 'bordeaux' | 'truffle'
     const [selectedSeatId, setSelectedSeatId] = useState('adaptive-18'); // 'adaptive-18' | 'full-bucket' | 'folding-bucket'
+    const [selectedHoodId, setSelectedHoodId] = useState('standard');
     const [activeDrawer, setActiveDrawer] = useState(null);
     const [priceModalOpen, setPriceModalOpen] = useState(false);
     const [techDataOpen, setTechDataOpen] = useState(false);
@@ -636,9 +720,28 @@ export default function PorscheConfigurator() {
             IMAGES.wheelViewsByColor[selectedWheelId]?.silver
             : null;
 
-    const exteriorViews = baseExteriorViews.map((defaultImg, idx) =>
-        wheelMap && wheelMap[idx] ? wheelMap[idx] : defaultImg
-    );
+    const hoodColorData =
+        selectedHoodId === 'carbon'
+            ? IMAGES.carbonHoodViewsByColor[selectedColorId] ||
+            IMAGES.carbonHoodViewsByColor.silver
+            : null;
+
+    const exteriorViews = baseExteriorViews.map((defaultImg, idx) => {
+        if (hoodColorData) {
+            if (idx === 1 && hoodColorData.view2) return hoodColorData.view2;
+            if (idx === 2) {
+                return (
+                    hoodColorData.view3ByWheel?.[selectedWheelId] ||
+                    hoodColorData.view3ByWheel?.exclusive ||
+                    defaultImg
+                );
+            }
+            if (idx === 5 && hoodColorData.view6) return hoodColorData.view6;
+        }
+
+        if (wheelMap && wheelMap[idx]) return wheelMap[idx];
+        return defaultImg;
+    });
 
     const baseInteriorViews = IMAGES.interiorViewsById[selectedInteriorId] || [view7Img, view8Img];
     const [baseView7, baseView8] = IMAGES.interiorViewsById[selectedInteriorId] || [view7Img, view8Img];
@@ -657,14 +760,70 @@ export default function PorscheConfigurator() {
     const wheelExtraPrice = WHEEL_PRICES[selectedWheelId] || 0;
     const interiorExtraPrice = INTERIOR_PRICES[selectedInteriorId] || 0;
     const seatExtraPrice = SEAT_PRICES[selectedSeatId] || 0;
+    const hoodExtraPrice = OPTION_HOOD_PRICES[selectedHoodId] || 0;
+
     const totalOptionsSum =
         selectedModel.optionsSum +
         colorExtraPrice +
         wheelExtraPrice +
         interiorExtraPrice +
-        seatExtraPrice;
+        seatExtraPrice +
+        hoodExtraPrice;
     const totalPrice = selectedModel.basePrice + totalOptionsSum;
+    const [breakdownOpen, setBreakdownOpen] = useState(false);
     const activeCardIndex = DRAWER_ORDER.indexOf(activeDrawer);
+    const selectedColorObj = CONFIG_CARDS[0].items.find((i) => i.id === selectedColorId);
+    const selectedWheelObj = CONFIG_CARDS[1].items.find((i) => i.id === selectedWheelId);
+    const selectedInteriorObj = CONFIG_CARDS[2].items.find((i) => i.id === selectedInteriorId);
+    const selectedSeatObj = CONFIG_CARDS[3].items.find((i) => i.id === selectedSeatId);
+    const selectedHoodObj = CONFIG_CARDS[4].items.find((i) => i.id === selectedHoodId);
+
+    const selectedBreakdown = [
+        {
+            category: 'Exterior Colour',
+            label: selectedColorObj?.label || 'Ice Grey Metallic',
+            price: colorExtraPrice,
+        },
+        {
+            category: 'Wheels',
+            label: selectedWheelObj?.label || 'Carrera Exclusive Design Wheels',
+            price: wheelExtraPrice,
+        },
+        {
+            category: 'Interior',
+            label: selectedInteriorObj?.label || 'Heritage Design Classic leather',
+            price: interiorExtraPrice,
+        },
+        {
+            category: 'Seats',
+            label: selectedSeatObj?.label || 'Adaptive Sports Seats Plus (18-way)',
+            price: seatExtraPrice,
+        },
+        {
+            category: 'Exterior Options',
+            label: selectedHoodObj?.label || 'Standard Bonnet in Exterior Colour',
+            price: hoodExtraPrice,
+        },
+    ];
+
+    const hasCustomOptions =
+        selectedColorId !== 'silver' ||
+        selectedWheelId !== 'exclusive' ||
+        selectedInteriorId !== 'heritage' ||
+        selectedSeatId !== 'adaptive-18' ||
+        selectedHoodId !== 'standard';
+
+    const handleResetConfiguration = () => {
+        setSelectedColorId('silver');
+        setSelectedWheelId('exclusive');
+        setSelectedInteriorId('heritage');
+        setSelectedSeatId('adaptive-18');
+        setSelectedHoodId('standard');
+        if (viewIndex >= 6) {
+            setSlideDir('prev');
+            setViewIndex(0);
+        }
+    };
 
     const formatGBP = (num) =>
         `£${num.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -734,6 +893,12 @@ export default function PorscheConfigurator() {
         } else if (drawerId === 'seats' && viewIndex !== 7) {
             setSlideDir('next');
             setViewIndex(7);
+        } else if ((drawerId === 'colours' || drawerId === 'wheels') && viewIndex >= 6) {
+            setSlideDir('prev');
+            setViewIndex(0);
+        } else if (drawerId === 'options' && ![1, 2, 5].includes(viewIndex)) {
+            setSlideDir('next');
+            setViewIndex(1);
         } else if ((drawerId === 'colours' || drawerId === 'wheels') && viewIndex >= 6) {
             setSlideDir('prev');
             setViewIndex(0);
@@ -1015,7 +1180,7 @@ export default function PorscheConfigurator() {
     }, []);
 
     return (
-        <div className={`porsche-app ${isInteriorView ? 'has-interior-bg' : ''}`}>
+        <div className={`porsche-app ${viewIndex >= 6 ? 'has-interior-bg' : ''}`}>
             {/* ВЕРХНЯЯ ШАПКА */}
             <header className="porsche-topbar">
                 <button type="button" className="burger-btn" aria-label="Menu">
@@ -1063,8 +1228,8 @@ export default function PorscheConfigurator() {
                         <span>Find Porsche Center</span>
                     </button>
                 </div>
-            </header>
 
+            </header>
             {/* ЭКРАН 1: MODEL OVERVIEW */}
             {screen === 'overview' && (
                 <main className={`overview-screen ${isEnteringConfig ? 'is-transitioning-out' : ''}`}>
@@ -1272,7 +1437,7 @@ export default function PorscheConfigurator() {
 
                         <div className="stage-car-frame">
                             <div
-                                key={`${selectedColorId}-${selectedWheelId}-${selectedInteriorId}-${selectedSeatId}-${viewIndex}`}
+                                key={`${selectedColorId}-${selectedWheelId}-${selectedInteriorId}-${selectedSeatId}-${selectedHoodId}-${viewIndex}`}
                                 className={`stage-car-anim ${slideDir === 'next' ? 'slide-from-right' : 'slide-from-left'}`}
                             >
                                 <PorscheFallbackImg
@@ -1349,7 +1514,11 @@ export default function PorscheConfigurator() {
                                                                         ? SEAT_PRICES[selectedSeatId] > 0
                                                                             ? `+${SEAT_PRICES[selectedSeatId].toLocaleString('en-GB')}`
                                                                             : '£0'
-                                                                        : card.priceChip}
+                                                                        : card.id === 'options'
+                                                                            ? OPTION_HOOD_PRICES[selectedHoodId] > 0
+                                                                                ? `+${OPTION_HOOD_PRICES[selectedHoodId].toLocaleString('en-GB')}`
+                                                                                : '£0'
+                                                                            : card.priceChip}
                                                     </span>
                                                 </div>
 
@@ -1359,8 +1528,9 @@ export default function PorscheConfigurator() {
                                                         const isWheelCard = card.id === 'wheels';
                                                         const isMaterialCard = card.id === 'materials';
                                                         const isSeatCard = card.id === 'seats';
+                                                        const isOptionCard = card.id === 'options';
                                                         const isClickableItem =
-                                                            isColorCard || isWheelCard || isMaterialCard || isSeatCard;
+                                                            isFocused && (isColorCard || isWheelCard || isMaterialCard || isSeatCard || isOptionCard);
 
                                                         let dynamicPosClass = `pos-${item.pos}`;
                                                         if (isColorCard) {
@@ -1402,6 +1572,9 @@ export default function PorscheConfigurator() {
                                                             if (diff === 0) dynamicPosClass = 'pos-center';
                                                             else if (diff === 1) dynamicPosClass = 'pos-right';
                                                             else dynamicPosClass = 'pos-left';
+                                                        } else if (isOptionCard) {
+                                                            if (item.id === selectedHoodId) dynamicPosClass = 'pos-center';
+                                                            else dynamicPosClass = item.id === 'carbon' ? 'pos-right' : 'pos-left';
                                                         }
 
                                                         return (
@@ -1442,16 +1615,20 @@ export default function PorscheConfigurator() {
                                                                             setSlideDir('next');
                                                                             setViewIndex(7);
                                                                         }
+                                                                    } else if (isOptionCard) {
+                                                                        setSelectedHoodId(item.id);
+                                                                        if (![1, 2, 5].includes(viewIndex)) {
+                                                                            setSlideDir('next');
+                                                                            setViewIndex(1);
+                                                                        }
                                                                     }
                                                                 }}
                                                             >
                                                                 <div className="showcase-visual">
                                                                     {item.img && (
-                                                                        <img
+                                                                        <PorscheFallbackImg
                                                                             src={item.img}
                                                                             alt={item.label}
-                                                                            draggable="false"
-                                                                            onError={(e) => (e.target.style.display = 'none')}
                                                                         />
                                                                     )}
                                                                     {item.swatch && (
@@ -1626,11 +1803,13 @@ export default function PorscheConfigurator() {
                                     <div className="modal-bg-911">911</div>
                                     <PorscheFallbackImg
                                         src={
-                                            selectedColorId === 'red'
-                                                ? redView2
-                                                : selectedColorId === 'grey'
-                                                    ? greyView2
-                                                    : IMAGES.front911
+                                            selectedHoodId === 'carbon'
+                                                ? (IMAGES.carbonHoodViewsByColor[selectedColorId]?.view2 || IMAGES.front911)
+                                                : selectedColorId === 'red'
+                                                    ? redView2
+                                                    : selectedColorId === 'grey'
+                                                        ? greyView2
+                                                        : IMAGES.front911
                                         }
                                         alt="911 Front"
                                         className="modal-front-car"
@@ -1639,11 +1818,83 @@ export default function PorscheConfigurator() {
                                 </div>
 
                                 <div className="modal-price-details">
-                                    <h3>Price information</h3>
+                                    <div className="modal-price-header-row">
+                                        <h3>Price information</h3>
+                                        {hasCustomOptions && (
+                                            <button
+                                                type="button"
+                                                className="reset-config-btn"
+                                                onClick={handleResetConfiguration}
+                                            >
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                                    <path d="M3 3v5h5" />
+                                                </svg>
+                                                <span>Reset to standard</span>
+                                            </button>
+                                        )}
+                                    </div>
+
                                     <div className="price-row muted">
-                                        <span>Base Price</span>
+                                        <span>Base Price ({selectedModel.name})</span>
                                         <span>{formatGBP(selectedModel.basePrice)}</span>
                                     </div>
+
+                                    <div className="price-row muted">
+                                        <span>Standard equipment package</span>
+                                        <span>{formatGBP(selectedModel.optionsSum)}</span>
+                                    </div>
+
+                                    <div className={`price-accordion ${breakdownOpen ? 'is-open' : ''}`}>
+                                        <button
+                                            type="button"
+                                            className="price-accordion-trigger"
+                                            onClick={() => setBreakdownOpen((prev) => !prev)}
+                                            aria-expanded={breakdownOpen}
+                                        >
+                                            <span className="price-accordion-title">
+                                                What you&apos;re paying for
+                                                <span className="price-accordion-count">
+                                                    {selectedBreakdown.filter((i) => i.price > 0).length > 0
+                                                        ? `${selectedBreakdown.filter((i) => i.price > 0).length} selected`
+                                                        : 'Standard spec'}
+                                                </span>
+                                            </span>
+
+                                            <svg
+                                                className="price-accordion-chevron"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <polyline points="6 9 12 15 18 9" />
+                                            </svg>
+                                        </button>
+
+                                        <div className="price-accordion-body">
+                                            <div className="price-accordion-inner">
+                                                <div className="price-breakdown-list">
+                                                    {selectedBreakdown.map((opt) => (
+                                                        <div key={opt.category} className="price-breakdown-item">
+                                                            <div className="price-breakdown-info">
+                                                                <span className="price-breakdown-cat">{opt.category}</span>
+                                                                <span className="price-breakdown-name">{opt.label}</span>
+                                                            </div>
+                                                            <span className={`price-breakdown-val ${opt.price > 0 ? 'is-paid' : ''}`}>
+                                                                {opt.price > 0 ? `+${formatGBP(opt.price)}` : 'Included'}
+                                                            </span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div className="price-row muted border-bottom">
                                         <span>Sum of selected options</span>
                                         <span>{formatGBP(totalOptionsSum)}</span>

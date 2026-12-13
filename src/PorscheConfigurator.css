@@ -2274,24 +2274,6 @@ body,
     transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
 }
 
-.showcase-seats .showcase-item.pos-center {
-    transform: translate3d(-50%, 0, 0) scale(1);
-    opacity: 1;
-    z-index: 3;
-}
-
-.showcase-seats .showcase-item.pos-left {
-    transform: translate3d(calc(-50% - var(--wheel-offset, 128px)), 0, 0) scale(0.78);
-    opacity: 0.5;
-    z-index: 2;
-}
-
-.showcase-seats .showcase-item.pos-right {
-    transform: translate3d(calc(-50% + var(--wheel-offset, 128px)), 0, 0) scale(0.78);
-    opacity: 0.5;
-    z-index: 2;
-}
-
 .showcase-seats .showcase-item.pos-hidden {
     transform: translate3d(-50%, 16px, 0) scale(0.6);
     opacity: 0;
@@ -2562,5 +2544,322 @@ body,
 
     .porsche-app.has-interior-bg .config-stage.has-drawer-open {
         transform: translateY(-56px);
+    }
+}
+
+/* ================= ДЕТАЛИЗИРОВАННАЯ СМЕТА В МОДАЛКЕ ================= */
+.modal-price-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.modal-price-header-row h3 {
+    margin: 0;
+}
+
+.reset-config-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    background: #f5f5f7;
+    color: #111111;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.reset-config-btn:hover {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+.reset-config-btn:active {
+    transform: scale(0.97);
+}
+
+.price-breakdown-list {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f7f7f8;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.price-breakdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.price-breakdown-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.price-breakdown-cat {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #86868b;
+}
+
+.price-breakdown-name {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #1d1d1f;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.price-breakdown-val {
+    font-size: 12px;
+    font-weight: 500;
+    color: #86868b;
+    flex-shrink: 0;
+}
+
+.price-breakdown-val.is-paid {
+    color: #111111;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .price-breakdown-list {
+        padding: 8px 10px;
+        gap: 6px;
+    }
+
+    .price-breakdown-name {
+        font-size: 11.5px;
+    }
+
+    .price-breakdown-val {
+        font-size: 11px;
+    }
+}
+
+/* ================= ВЫПАДАЮЩЕЕ МЕНЮ ОПЦИЙ В МОДАЛКЕ ================= */
+.price-accordion {
+    margin: 10px 0 12px;
+    border-radius: 12px;
+    background: #f7f7f8;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.price-accordion:hover {
+    border-color: rgba(0, 0, 0, 0.14);
+}
+
+.price-accordion-trigger {
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    color: #1d1d1f;
+}
+
+.price-accordion-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d1d1f;
+}
+
+.price-accordion-count {
+    font-size: 11px;
+    font-weight: 500;
+    color: #86868b;
+    background: rgba(0, 0, 0, 0.05);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.price-accordion-chevron {
+    color: #6e6e73;
+    flex-shrink: 0;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.price-accordion.is-open .price-accordion-chevron {
+    transform: rotate(180deg);
+    color: #111111;
+}
+
+/* Плавное открытие без скачков высоты */
+.price-accordion-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.price-accordion.is-open .price-accordion-body {
+    grid-template-rows: 1fr;
+}
+
+.price-accordion-inner {
+    overflow: hidden;
+}
+
+.price-accordion .price-breakdown-list {
+    margin: 0;
+    border: none;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 0;
+    padding: 10px 14px 12px;
+}
+
+/* ================= КАРУСЕЛЬ ОПЦИЙ (EXTERIOR OPTIONS) ================= */
+.showcase-options {
+    position: relative;
+    height: 152px;
+    width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.showcase-options .showcase-item {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 176px;
+    padding: 0 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+    will-change: transform, opacity;
+}
+
+.option-card.is-focused .showcase-options .showcase-item {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.showcase-options .showcase-item .showcase-visual {
+    width: 146px;
+    height: 98px;
+    transform-origin: bottom center;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.showcase-options .showcase-item .showcase-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: contrast(1.22) brightness(1.09);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 94%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 94%);
+    transition: opacity 0.38s ease;
+}
+
+.showcase-options .showcase-item .showcase-label {
+    font-size: 10.5px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+    min-height: 26px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    transition: color 0.3s ease, font-weight 0.3s ease;
+}
+
+.showcase-options .showcase-item.pos-center {
+    transform: translateX(-50%) translateX(0px);
+    z-index: 5;
+}
+
+.showcase-options .showcase-item.pos-center .showcase-visual {
+    transform: translateY(0px) scale(1);
+}
+
+.showcase-options .showcase-item.pos-center .showcase-visual img {
+    opacity: 1;
+}
+
+.showcase-options .showcase-item.pos-center .showcase-label {
+    color: #111111;
+    font-weight: 500;
+}
+
+.showcase-options .showcase-item.pos-left {
+    transform: translateX(-50%) translateX(calc(var(--wheel-offset, 128px) * -1.08));
+    z-index: 2;
+}
+
+.showcase-options .showcase-item.pos-right {
+    transform: translateX(-50%) translateX(calc(var(--wheel-offset, 128px) * 1.08));
+    z-index: 2;
+}
+
+.showcase-options .showcase-item.pos-left .showcase-visual,
+.showcase-options .showcase-item.pos-right .showcase-visual {
+    transform: translateY(-6px) scale(0.72);
+}
+
+.showcase-options .showcase-item.pos-left .showcase-visual img,
+.showcase-options .showcase-item.pos-right .showcase-visual img {
+    opacity: 0.5;
+}
+
+.showcase-options .showcase-item.pos-left .showcase-label,
+.showcase-options .showcase-item.pos-right .showcase-label {
+    color: #9ca3af;
+    font-weight: 400;
+}
+
+.option-card.is-focused .showcase-options .showcase-item:not(.pos-center):hover .showcase-visual img {
+    opacity: 0.85;
+}
+
+.option-card.is-focused .showcase-options .showcase-item:not(.pos-center):hover .showcase-label {
+    color: #4b5563;
+}
+
+@media (max-width: 640px) {
+    .showcase-options {
+        height: 138px;
+    }
+
+    .showcase-options .showcase-item {
+        width: 142px;
+    }
+
+    .showcase-options .showcase-item .showcase-visual {
+        width: 118px;
+        height: 82px;
+    }
+
+    .showcase-options .showcase-item .showcase-label {
+        font-size: 9.5px;
     }
 }
